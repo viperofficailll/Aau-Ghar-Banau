@@ -72,7 +72,7 @@ const Footer = () => {
             <ul className="space-y-3 md:space-y-4 text-slate-500 text-sm md:text-base">
               <li className="break-words">info@aaugharbanau.com</li>
               <li>+977 9800000000</li>
-              <li>काठमाण्डौ, नेपाल</li>
+              <li>पोखरा, नेपाल</li>
             </ul>
           </div>
         </div>
