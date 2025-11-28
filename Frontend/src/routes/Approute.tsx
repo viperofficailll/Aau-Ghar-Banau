@@ -1,0 +1,70 @@
+import { Route, Routes, useLocation } from "react-router-dom";
+import Choose from "../pages/Choose";
+import Header from "../components/Header";
+import Footer from "../components/Footer";
+import Index from "../pages/Index";
+import Profile from "../pages/Profile";
+import CostEstimationForm from "../pages/CostEstimation/CostEstimationForm";
+import CostEstimationResult from "../pages/CostEstimation/CostEstimaitonResult";
+import BlueprintForm from "../pages/Blueprint/BlueprintForm";
+import BlueprintResult from "../pages/Blueprint/BlueprintResult";
+import Dalali from "../pages/Dalali/Dalali";
+import ThreeDHomeForm from "../pages/ThreeDhome/ThreeDhomeForm";
+import ThreeDHomeResult from "../pages/ThreeDhome/ThreeDhomeResult";
+import Auth from "../pages/Auth/Auth";
+
+const Approute = () => {
+  const location = useLocation();
+  const isDalali = location.pathname === "/dalali";
+  const isHome = location.pathname === "/";
+
+  return (
+    <div className="min-h-screen bg-gray-50 font-sans flex flex-col">
+      {!isDalali && <Header />}
+
+      <main className={`grow w-full ${isHome || isDalali ? "" : "pt-28"}`}>
+        <Routes>
+          <Route element={<Index />} path="/" />
+          <Route element={<Choose />} path="/choose" />
+          <Route element={<Profile></Profile>} path="/profile"></Route>
+
+          <Route
+            element={<CostEstimationForm></CostEstimationForm>}
+            path="/cost-estimation"
+          />
+          <Route
+            element={<CostEstimationResult></CostEstimationResult>}
+            path="/cost-estimationresult"
+          />
+          <Route
+            element={<BlueprintForm></BlueprintForm>}
+            path="/blueprint"
+          ></Route>
+          <Route
+            element={<BlueprintResult></BlueprintResult>}
+            path="/blueprintresult"
+          ></Route>
+          <Route element={<Dalali />} path="/dalali" />
+          <Route
+            element={<ThreeDHomeForm></ThreeDHomeForm>}
+            path="/3d-home"
+          ></Route>
+          <Route
+            element={<ThreeDHomeResult></ThreeDHomeResult>}
+            path="/3d-homeresult"
+          ></Route>
+          
+          <Route element={<Auth />} path="/login" />
+          
+
+
+          <Route element={<Profile></Profile>} path="/profile"></Route>
+        </Routes>
+      </main>
+
+      {!isDalali && <Footer />}
+    </div>
+  );
+};
+
+export default Approute;
