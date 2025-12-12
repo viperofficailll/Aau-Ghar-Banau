@@ -1,0 +1,1 @@
+{"root":["./src/app.ts","./src/server.ts","./src/controllers/user.controller.ts","./src/routes/property.routes.ts","./src/routes/user.routes.ts"],"version":"5.9.3"}
