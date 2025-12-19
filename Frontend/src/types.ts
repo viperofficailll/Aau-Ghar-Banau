@@ -34,14 +34,12 @@ export interface AuthResponse {
 export interface LoginCredentials {
   email: string;
   password: string;
-  role?: string;
 }
 
 export interface RegisterData {
   name: string;
   email: string;
   password: string;
-  role?: string;
-  phone?: string;
-  address?: string;
+  phone: string;
+  address: string;
 }

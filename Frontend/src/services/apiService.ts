@@ -65,7 +65,6 @@ export const loginUser = async (
       id: "user-123",
       name: "Test User",
       email: credentials.email,
-      role: credentials.role || "user",
     };
     const mockResponse = {
       token: "mock-jwt-token-12345",
@@ -84,38 +83,15 @@ export const loginUser = async (
   }
 };
 
-export const registerUser = async (
-  data: RegisterData
-): Promise<AuthResponse> => {
+export const registerUser=async(data:RegisterData)=>{
   try {
-    const response = await apiClient.post("/auth/register", data);
-    if (response.data.token) {
-      localStorage.setItem("token", response.data.token);
-      localStorage.setItem("user", JSON.stringify(response.data.user));
-    }
+    const response = await apiClient.post('/auth/register',data)
     return response.data;
+    
   } catch (error) {
-    // Mock Fallback
-    const mockUser = {
-      id: "user-" + Math.floor(Math.random() * 1000),
-      name: data.name,
-      email: data.email,
-      role: data.role || "user",
-    };
-    const mockResponse = {
-      token: "mock-jwt-token-new-user",
-      user: mockUser,
-    };
-
-    await new Promise((resolve) => setTimeout(resolve, 800));
-
-    localStorage.setItem("token", mockResponse.token);
-    localStorage.setItem("user", JSON.stringify(mockUser));
-
-    return handleApiError(error, mockResponse);
+    console.log(error)
   }
-};
-
+}
 export const logoutUser = async (): Promise<void> => {
   try {
     await apiClient.post("/auth/logout");

@@ -1,18 +1,47 @@
-import React, { useState } from "react";
+import  { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
 import { Home, ArrowLeft, Loader2, AlertCircle } from "lucide-react";
 import type { LoginCredentials, RegisterData } from "../../types";
 import { loginUser, registerUser } from "../../services/apiService";
 
+type LoginFormData = {
+  email: string;
+  password: string;
+};
+
+type RegisterFormData = {
+  name: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+  phone: string;
+  address: string;
+};
+
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    password: "",
-  });
   const navigate = useNavigate();
+
+  // Separate forms for login and register
+  const loginForm = useForm<LoginFormData>({
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
+
+  const registerForm = useForm<RegisterFormData>({
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+      phone: "",
+      address: "",
+    },
+  });
 
   const loginMutation = useMutation({
     mutationFn: (creds: LoginCredentials) => loginUser(creds),
@@ -35,28 +64,32 @@ const Auth = () => {
   const isLoading = loginMutation.isPending || registerMutation.isPending;
   const error = loginMutation.error || registerMutation.error;
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.type === "email"
-        ? "email"
-        : e.target.type === "password"
-        ? "password"
-        : "name"]: e.target.value,
-    });
+  const onLoginSubmit = (data: LoginFormData) => {
+    loginMutation.mutate(data);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (isLogin) {
-      loginMutation.mutate({
-        email: formData.email,
-        password: formData.password,
-      });
-    } else {
-      registerMutation.mutate(formData);
-    }
+  const onRegisterSubmit = (data: RegisterFormData) => {
+    // Remove confirmPassword before sending to API
+    const { confirmPassword, ...registerData } = data;
+    registerMutation.mutate(registerData as RegisterData);
   };
+
+  const handleToggleMode = () => {
+    setIsLogin(!isLogin);
+    loginForm.reset();
+    registerForm.reset();
+    loginMutation.reset();
+    registerMutation.reset();
+  };
+
+  // Get the active form
+  const activeForm = isLogin ? loginForm : registerForm;
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    watch,
+  } = activeForm;
 
   return (
     <div className="flex flex-col items-center justify-center py-16 px-4">
@@ -93,7 +126,11 @@ const Auth = () => {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form
+          onSubmit={handleSubmit(isLogin ? onLoginSubmit : onRegisterSubmit)}
+          className="space-y-5"
+        >
+          {/* Name field - only for registration */}
           {!isLogin && (
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -101,51 +138,164 @@ const Auth = () => {
               </label>
               <input
                 type="text"
-                required
-                value={formData.name}
-                onChange={(e) =>
-                  setFormData({ ...formData, name: e.target.value })
-                }
-                className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-gray-900 bg-white"
+                {...register("name", {
+                  required: "नाम आवश्यक छ",
+                  minLength: {
+                    value: 2,
+                    message: "नाम कम्तिमा २ अक्षर हुनुपर्छ",
+                  },
+                })}
+                className={`w-full p-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-gray-900 bg-white ${
+                  errors.name ? "border-red-500" : "border-gray-200"
+                }`}
                 placeholder="Ram Sharma"
               />
+              {errors.name && (
+                <p className="text-red-500 text-xs mt-1">
+                  {errors.name.message}
+                </p>
+              )}
             </div>
           )}
+
+          {/* Email field */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               इमेल (Email)
             </label>
             <input
               type="email"
-              required
-              value={formData.email}
-              onChange={(e) =>
-                setFormData({ ...formData, email: e.target.value })
-              }
-              className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-gray-900 bg-white"
+              {...register("email", {
+                required: "इमेल आवश्यक छ",
+                pattern: {
+                  value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                  message: "वैध इमेल ठेगाना प्रविष्ट गर्नुहोस्",
+                },
+              })}
+              className={`w-full p-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-gray-900 bg-white ${
+                errors.email ? "border-red-500" : "border-gray-200"
+              }`}
               placeholder="example@email.com"
             />
+            {errors.email && (
+              <p className="text-red-500 text-xs mt-1">
+                {errors.email.message}
+              </p>
+            )}
           </div>
+
+          {/* Phone field - only for registration */}
+          {!isLogin && (
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                फोन नम्बर
+              </label>
+              <input
+                type="text"
+                {...register("phone", {
+                  required: "फोन नम्बर आवश्यक छ",
+                  pattern: {
+                    value: /^[0-9]{7,15}$/,
+                    message: "वैध फोन नम्बर प्रविष्ट गर्नुहोस्",
+                  },
+                })}
+                className={`w-full p-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-gray-900 bg-white ${
+                  errors.phone ? "border-red-500" : "border-gray-200"
+                }`}
+                placeholder="9800000000"
+              />
+              {errors.phone && (
+                <p className="text-red-500 text-xs mt-1">
+                  {errors.phone.message}
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* Address field - only for registration */}
+          {!isLogin && (
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                ठेगाना
+              </label>
+              <input
+                type="text"
+                {...register("address", {
+                  required: "ठेगाना आवश्यक छ",
+                  minLength: {
+                    value: 3,
+                    message: "ठेगाना कम्तिमा ३ अक्षर हुनुपर्छ",
+                  },
+                })}
+                className={`w-full p-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-gray-900 bg-white ${
+                  errors.address ? "border-red-500" : "border-gray-200"
+                }`}
+                placeholder="Kathmandu, Nepal"
+              />
+              {errors.address && (
+                <p className="text-red-500 text-xs mt-1">
+                  {errors.address.message}
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* Password field */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               पासवर्ड (Password)
             </label>
             <input
               type="password"
-              required
-              value={formData.password}
-              onChange={(e) =>
-                setFormData({ ...formData, password: e.target.value })
-              }
-              className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-gray-900 bg-white"
+              {...register("password", {
+                required: "पासवर्ड आवश्यक छ",
+                minLength: {
+                  value: 6,
+                  message: "पासवर्ड कम्तिमा ६ अक्षर हुनुपर्छ",
+                },
+              })}
+              className={`w-full p-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-gray-900 bg-white ${
+                errors.password ? "border-red-500" : "border-gray-200"
+              }`}
               placeholder="••••••••"
             />
+            {errors.password && (
+              <p className="text-red-500 text-xs mt-1">
+                {errors.password.message}
+              </p>
+            )}
           </div>
+
+          {/* Confirm Password - only for registration */}
+          {!isLogin && (
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                पासवर्ड पुष्टि गर्नुहोस्
+              </label>
+              <input
+                type="password"
+                {...register("confirmPassword", {
+                  required: "पासवर्ड पुष्टि आवश्यक छ",
+                  validate: (value) =>
+                    value === watch("password") || "पासवर्ड मेल खाएन",
+                })}
+                className={`w-full p-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-gray-900 bg-white ${
+                  errors.confirmPassword ? "border-red-500" : "border-gray-200"
+                }`}
+                placeholder="••••••••"
+              />
+              {errors.confirmPassword && (
+                <p className="text-red-500 text-xs mt-1">
+                  {errors.confirmPassword.message}
+                </p>
+              )}
+            </div>
+          )}
 
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-colors font-bold shadow-lg shadow-blue-500/30 mt-2 flex justify-center items-center disabled:opacity-70"
+            className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-colors font-bold shadow-lg shadow-blue-500/30 mt-2 flex justify-center items-center disabled:opacity-70 disabled:cursor-not-allowed"
           >
             {isLoading ? (
               <Loader2 className="animate-spin w-5 h-5" />
@@ -160,10 +310,7 @@ const Auth = () => {
         <div className="mt-8 text-center text-sm text-gray-600 pt-6 border-t">
           {isLogin ? "खाता छैन? " : "पहिले नै खाता छ? "}
           <button
-            onClick={() => {
-              setIsLogin(!isLogin);
-              setFormData({ name: "", email: "", password: "" });
-            }}
+            onClick={handleToggleMode}
             className="text-blue-600 font-bold hover:underline ml-1"
           >
             {isLogin ? "दर्ता गर्नुहोस्" : "लग-इन गर्नुहोस्"}
