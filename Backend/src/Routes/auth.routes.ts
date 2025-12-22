@@ -1,9 +1,10 @@
 import express from "express";
-import {
-  loginHandeler,
-  RegisterHandeler,
-} from "../Controllers/auth.controller.js";
+import { testhandler } from "../Controllers/user.controller.js";
+import { upload } from "../Midddlewares/multer.js";
+import { loginuser, registeruser } from "../Controllers/auth.controller.js";
 
-export const authrouter = express.Router();
-authrouter.post("/login", loginHandeler);
-authrouter.post("/register", RegisterHandeler);
+export const AuthRouter = express.Router();
+
+AuthRouter.post("/test", testhandler);
+AuthRouter.post("/register", upload.single("image") as any, registeruser);
+AuthRouter.post("/login", loginuser);
