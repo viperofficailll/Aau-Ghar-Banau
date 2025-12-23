@@ -6,6 +6,7 @@ import type {
   AuthResponseData,
   CostEstimationParams,
   LoginCredentials,
+  ProfileResponse,
   Property,
   RegisterRequest,
   User,
@@ -320,4 +321,12 @@ export const addProperty = async (formData: FormData): Promise<Property> => {
     }
   );
   return response.data.data.property;
+};
+
+// Get user profile from API
+export const getProfile = async (): Promise<ApiResponse<ProfileResponse>> => {
+  const response = await apiClient.get<ApiResponse<ProfileResponse>>(
+    "/user/getprofile"
+  );
+  return response.data;
 };

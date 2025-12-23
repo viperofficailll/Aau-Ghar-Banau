@@ -59,3 +59,7 @@ export interface RegisterRequest {
   phoneNumber: string;
   imageFile: File;
 }
+
+ export interface ProfileResponse {
+  user: User;
+}
