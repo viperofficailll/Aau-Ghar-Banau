@@ -10,8 +10,7 @@ import {
 } from "react-leaflet";
 import { useForm } from "react-hook-form";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import  type { Property } from "../../types";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   Search,
@@ -24,6 +23,7 @@ import {
   Phone,
 } from "lucide-react";
 import L from "leaflet";
+import { toast } from "react-toastify";
 import { getProperties, addProperty } from "../../services/apiService";
 
 // Component to handle clicks
@@ -90,21 +90,21 @@ const LocationController = ({
   const hasLocatedOnce = useRef(false);
   const markerRef = useRef<L.Marker>(null);
 
-  const performLocate = () => {
+  const performLocate = useCallback(() => {
     map.locate({ setView: false, maxZoom: 16, enableHighAccuracy: true });
-  };
+  }, [map]);
 
   useEffect(() => {
     if (!hasLocatedOnce.current) {
       performLocate();
       hasLocatedOnce.current = true;
     }
-  }, [map]);
+  }, [performLocate]);
 
   useEffect(() => {
     if (triggerLocation === 0) return;
     performLocate();
-  }, [triggerLocation, map]);
+  }, [triggerLocation, performLocate]);
 
   useEffect(() => {
     const handleLocationFound = (e: L.LocationEvent) => {
@@ -118,7 +118,7 @@ const LocationController = ({
       onLocationComplete();
     };
 
-    const handleLocationError = (e: L.ErrorEvent) => {
+    const handleLocationError = () => {
       onLocationComplete();
     };
 
@@ -129,7 +129,7 @@ const LocationController = ({
       map.off("locationfound", handleLocationFound);
       map.off("locationerror", handleLocationError);
     };
-  }, [map, onLocationComplete, triggerLocation, onLocationFound]);
+  }, [map, onLocationComplete, triggerLocation, onLocationFound, performLocate]);
 
   useEffect(() => {
     if (position && markerRef.current) {
@@ -148,24 +148,34 @@ const LocationController = ({
 };
 
 const Dalali = () => {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [newMarkerPos, setNewMarkerPos] = useState<{
     lat: number;
     lng: number;
   } | null>(null);
+  const hasToken = () => Boolean(localStorage.getItem("token"));
+  type PropertyFormInput = {
+    title: string;
+    description?: string;
+    price: number;
+    type: "Land" | "House";
+    features?: string;
+    contact: string;
+    ownerName: string;
+    image: FileList;
+  };
+
   const {
     register,
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<
-    Omit<Property, "id" | "lat" | "lng" | "image"> & { image: FileList }
-  >();
+  } = useForm<PropertyFormInput>();
   const [searchQuery, setSearchQuery] = useState("");
   const [triggerLoc, setTriggerLoc] = useState(0);
   const [isLocating, setIsLocating] = useState(false);
-  const [nearbyProperties, setNearbyProperties] = useState<Property[]>([]);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [flyToTarget, setFlyToTarget] = useState<{
     lat: number;
@@ -181,7 +191,7 @@ const Dalali = () => {
 
   useEffect(() => {
     try {
-      // @ts-ignore
+      // @ts-expect-error: Leaflet exposes this on the prototype at runtime
       delete L.Icon.Default.prototype._getIconUrl;
       L.Icon.Default.mergeOptions({
         iconRetinaUrl:
@@ -211,7 +221,17 @@ const Dalali = () => {
     },
   });
 
+  const ensureAuthenticated = () => {
+    if (!hasToken()) {
+      toast.info("Please log in to add a property.");
+      navigate("/login");
+      return false;
+    }
+    return true;
+  };
+
   const handleMapRightClick = (lat: number, lng: number) => {
+    if (!ensureAuthenticated()) return;
     setNewMarkerPos({ lat, lng });
     setIsModalOpen(true);
   };
@@ -228,26 +248,10 @@ const Dalali = () => {
   };
 
   const handleUserLocationFound = useCallback((lat: number, lng: number) => {
-    const mockNearby: Property = {
-      id: "nearby-" + Date.now(),
-      title: "नजिकैको जग्गा (Nearby Plot)",
-      description: "तपाईंको लोकेसन नजिकै आकर्षक जग्गा बिक्रीमा।",
-      price: 1500000,
-      type: "Land",
-      lat: lat + 0.002,
-      lng: lng + 0.002,
-      features: ["Road Access", "Water"],
-      contact: "9841000000",
-      image:
-        "https://images.unsplash.com/photo-1500382017468-9049fed747ef?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60",
-    };
-    setNearbyProperties((prev) => {
-      if (prev.length > 0) return prev;
-      return [mockNearby];
-    });
+    setFlyToTarget({ lat, lng, zoom: 16 });
   }, []);
 
-  const allProperties = [...(staticProperties || []), ...nearbyProperties];
+  const allProperties = staticProperties || [];
 
   const handleSearch = async () => {
     if (!searchQuery.trim()) return;
@@ -287,7 +291,8 @@ const Dalali = () => {
     }
   };
 
-  const onSubmit = (data: any) => {
+  const onSubmit = (data: PropertyFormInput) => {
+    if (!ensureAuthenticated()) return;
     if (newMarkerPos) {
       // Create FormData to send file and text data securely to backend
       const formData = new FormData();
@@ -301,6 +306,7 @@ const Dalali = () => {
       formData.append("lng", newMarkerPos.lng.toString());
       formData.append("features", data.features || "");
       formData.append("contact", data.contact);
+      formData.append("ownerName", data.ownerName);
 
       // Append Image File
       if (data.image && data.image.length > 0) {
@@ -319,9 +325,9 @@ const Dalali = () => {
   };
 
   return (
-    <div className="h-[100dvh] w-full relative overflow-hidden">
+    <div className="h-dvh w-full relative overflow-hidden">
       <div className="h-full w-full group">
-        <div className="absolute top-4 left-4 right-4 z-[1000] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pointer-events-none">
+        <div className="absolute top-4 left-4 right-4 z-1000 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pointer-events-none">
           <div className="w-full sm:max-w-md pointer-events-auto">
             <div className="relative shadow-lg rounded-full group-search transition-all hover:shadow-xl">
               <input
@@ -456,13 +462,13 @@ const Dalali = () => {
             ))}
           </MapContainer>
 
-          <div className="absolute bottom-8 left-4 z-[500] bg-white/80 backdrop-blur px-3 py-1.5 rounded-lg shadow-md border border-white/20 text-xs text-gray-700 font-medium pointer-events-none select-none">
+          <div className="absolute bottom-8 left-4 z-500 bg-white/80 backdrop-blur px-3 py-1.5 rounded-lg shadow-md border border-white/20 text-xs text-gray-700 font-medium pointer-events-none select-none">
             नयाँ थप्न नक्सामा राइट क्लिक (Right Click) गर्नुहोस्
           </div>
         </div>
 
         {isModalOpen && (
-          <div className="absolute inset-0 bg-black bg-opacity-50 z-[1500] flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black bg-opacity-50 z-1500 flex items-center justify-center p-4">
             <div className="bg-white rounded-xl w-full max-w-md p-6 max-h-[90vh] overflow-y-auto shadow-2xl animate-in fade-in zoom-in duration-200 border border-gray-100">
               <div className="flex justify-between items-center mb-4 border-b pb-2">
                 <h3 className="text-xl font-bold text-gray-900">
@@ -598,6 +604,20 @@ const Dalali = () => {
                     className="w-full border border-gray-300 p-2 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 bg-white"
                     placeholder="Water, Parking, Garden"
                   />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    मालिकको नाम (Owner Name) <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    {...register("ownerName", { required: "मालिकको नाम आवश्यक छ" })}
+                    className="w-full border border-gray-300 p-2 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 bg-white"
+                    placeholder="Owner full name"
+                  />
+                  {errors.ownerName && (
+                    <p className="text-red-500 text-xs">{errors.ownerName.message}</p>
+                  )}
                 </div>
 
                 <div>

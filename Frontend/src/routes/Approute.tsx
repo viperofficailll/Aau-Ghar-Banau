@@ -9,9 +9,9 @@ import CostEstimationResult from "../pages/CostEstimation/CostEstimaitonResult";
 import BlueprintForm from "../pages/Blueprint/BlueprintForm";
 import BlueprintResult from "../pages/Blueprint/BlueprintResult";
 import Dalali from "../pages/Dalali/Dalali";
-import ThreeDHomeForm from "../pages/ThreeDhome/ThreeDhomeForm";
 import ThreeDHomeResult from "../pages/ThreeDhome/ThreeDhomeResult";
 import Auth from "../pages/Auth/Auth";
+import ThreeDHomeForm from "../pages/ThreeDhome/ThreeDHomeForm";
 
 const Approute = () => {
   const location = useLocation();
@@ -53,10 +53,8 @@ const Approute = () => {
             element={<ThreeDHomeResult></ThreeDHomeResult>}
             path="/3d-homeresult"
           ></Route>
-          
-          <Route element={<Auth />} path="/login" />
-          
 
+          <Route element={<Auth />} path="/login" />
 
           <Route element={<Profile></Profile>} path="/profile"></Route>
         </Routes>

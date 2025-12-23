@@ -1,17 +1,23 @@
 import axios from "axios";
+import { toast } from "react-toastify";
 import type {
-  CostEstimationParams,
-  Property,
-  LoginCredentials,
-  RegisterData,
+  ApiResponse,
   AuthResponse,
+  AuthResponseData,
+  CostEstimationParams,
+  LoginCredentials,
+  Property,
+  RegisterRequest,
+  User,
 } from "../types";
 
-// Base API URL - Change this to your actual backend URL in production
-const API_BASE_URL = "http://localhost:5000/api";
+// Use environment override when available, fallback to local dev server
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:4000/api/v1/gharbanau";
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
+  withCredentials: true,
   headers: {
     "Content-Type": "application/json",
   },
@@ -26,6 +32,30 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
+// Interceptor to show backend messages and clear invalid auth
+apiClient.interceptors.response.use(
+  (response) => {
+    const method = response.config?.method?.toLowerCase();
+    const message = (response.data as ApiResponse<unknown>)?.message;
+    if (message && method && method !== "get") {
+      toast.success(message);
+    }
+    return response;
+  },
+  (error) => {
+    if (error?.response?.status === 401) {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      localStorage.removeItem("isLoggedIn");
+      window.dispatchEvent(new Event("auth-change"));
+    }
+    const errMessage =
+      error?.response?.data?.message || "Request failed. Please try again.";
+    toast.error(errMessage);
+    return Promise.reject(error);
+  }
+);
+
 export interface HouseConfig {
   floors: number;
   width: number;
@@ -37,65 +67,55 @@ export interface HouseConfig {
   windowCount: number;
 }
 
-// Helper to handle errors gracefully or return mock data if backend is offline
-const handleApiError = (error: any, mockData: any) => {
-  console.error("API Error:", error);
-  // In a real app, you might want to throw the error.
-  // For demonstration purposes, we fall back to mock data if the server is unreachable.
-  if (mockData) return mockData;
-  throw error;
-};
-
 // --- Authentication APIs ---
 
 export const loginUser = async (
   credentials: LoginCredentials
 ): Promise<AuthResponse> => {
-  try {
-    const response = await apiClient.post("/auth/login", credentials);
-    // Persist token
-    if (response.data.token) {
-      localStorage.setItem("token", response.data.token);
-      localStorage.setItem("user", JSON.stringify(response.data.user));
-    }
-    return response.data;
-  } catch (error) {
-    // Mock Fallback
-    const mockUser = {
-      id: "user-123",
-      name: "Test User",
-      email: credentials.email,
-    };
-    const mockResponse = {
-      token: "mock-jwt-token-12345",
-      user: mockUser,
-    };
+  const response = await apiClient.post<ApiResponse<AuthResponseData>>(
+    "/auth/login",
+    credentials
+  );
 
-    // Simulate network delay
-    await new Promise((resolve) => setTimeout(resolve, 800));
+  const { accessToken, user } = response.data.data;
 
-    // Check for specific mock error (e.g. wrong password)
-    // For now, always succeed in mock mode
-    localStorage.setItem("token", mockResponse.token);
-    localStorage.setItem("user", JSON.stringify(mockUser));
-
-    return handleApiError(error, mockResponse);
+  if (accessToken) {
+    localStorage.setItem("token", accessToken);
+    localStorage.setItem("user", JSON.stringify(user));
+    localStorage.setItem("isLoggedIn", "true");
+    window.dispatchEvent(new Event("auth-change"));
   }
+
+  return response.data;
 };
 
-export const registerUser=async(data:RegisterData)=>{
-  try {
-    const response = await apiClient.post('/auth/register',data)
-    return response.data;
-    
-  } catch (error) {
-    console.log(error)
-  }
-}
+export const registerUser = async (
+  data: RegisterRequest
+): Promise<ApiResponse<{ user: User }>> => {
+  const formData = new FormData();
+  formData.append("username", data.username);
+  formData.append("email", data.email);
+  formData.append("password", data.password);
+  formData.append("phoneNumber", data.phoneNumber);
+  formData.append("image", data.imageFile);
+
+  const response = await apiClient.post<ApiResponse<{ user: User }>>(
+    "/auth/register",
+    formData,
+    {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    }
+  );
+
+  return response.data;
+};
+
 export const logoutUser = async (): Promise<void> => {
   try {
-    await apiClient.post("/auth/logout");
-  } catch (error) {
+    await apiClient.post("/user/logout");
+  } catch {
     console.warn(
       "Logout endpoint failed or unreachable, clearing local state anyway."
     );
@@ -184,7 +204,13 @@ export const getCostEstimation = async (
 };
 
 // --- Blueprint API ---
-export const getBlueprint = async (data: any): Promise<string> => {
+type BlueprintRequest = {
+  size?: string;
+  direction?: string;
+  requirements?: string;
+};
+
+export const getBlueprint = async (data: BlueprintRequest): Promise<string> => {
   // FORCE MOCK DATA FOR TESTING
 
   // Simulate network delay
@@ -276,73 +302,22 @@ export const get3DHouseConfig = async (
 
 // --- Dalali (Real Estate) API ---
 
-// Mock Database for fallback
-let mockProperties: Property[] = Array.from({ length: 10 }).map((_, i) => ({
-  id: `prop-${i}`,
-  title:
-    i % 2 === 0
-      ? `आधुनिक घर बिक्रीमा (House ${i + 1})`
-      : `आकर्षक घडेरी (Land ${i + 1})`,
-  description: "काठमाण्डौको मुटुमा अवस्थित सुन्दर सम्पत्ति।",
-  price: 10000000 + i * 500000,
-  type: i % 2 === 0 ? "House" : "Land",
-  lat: 28.1946 + (Math.random() - 0.5) * 0.01,
-  lng: 83.9737 + (Math.random() - 0.5) * 0.01,
-  features: ["Road", "Water", "Electricity"],
-  contact: "9800000000",
-  image:
-    "https://images.unsplash.com/photo-1568605114967-8130f3a36994?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80",
-}));
-
 export const getProperties = async (): Promise<Property[]> => {
-  try {
-    const response = await apiClient.get("/properties");
-    return response.data;
-  } catch (error) {
-    return handleApiError(error, [...mockProperties]);
-  }
+  const response = await apiClient.get<ApiResponse<{ properties: Property[] }>>(
+    "/property"
+  );
+  return response.data.data.properties;
 };
 
 export const addProperty = async (formData: FormData): Promise<Property> => {
-  try {
-    const response = await apiClient.post("/properties", formData, {
+  const response = await apiClient.post<ApiResponse<{ property: Property }>>(
+    "/property",
+    formData,
+    {
       headers: {
         "Content-Type": "multipart/form-data",
       },
-    });
-    return response.data;
-  } catch (error) {
-    console.error("Failed to add property via API, using mock fallback.");
-
-    // Mock fallback: Create a property object from FormData for client-side display
-    const newProp: any = {};
-    formData.forEach((value, key) => {
-      if (key === "image" && value instanceof File) {
-        newProp[key] = URL.createObjectURL(value);
-      } else {
-        newProp[key] = value;
-      }
-    });
-
-    // Ensure ID and numeric types
-    const fallbackProp: Property = {
-      id: Math.random().toString(36).substr(2, 9),
-      title: newProp.title || "Untitled",
-      description: newProp.description || "",
-      price: Number(newProp.price) || 0,
-      type: newProp.type as "Land" | "House",
-      lat: Number(newProp.lat),
-      lng: Number(newProp.lng),
-      features: newProp.features
-        ? (newProp.features as string).split(",").map((s) => s.trim())
-        : [],
-      contact: newProp.contact || "",
-      image:
-        newProp.image ||
-        "https://images.unsplash.com/photo-1568605114967-8130f3a36994?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80",
-    };
-
-    mockProperties.push(fallbackProp);
-    return fallbackProp;
-  }
+    }
+  );
+  return response.data.data.property;
 };

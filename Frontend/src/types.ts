@@ -7,8 +7,13 @@ export interface Property {
   lat: number;
   lng: number;
   features: string[];
-  contact: string;
+  contact: string; // owner phone
+  ownerName: string;
+  ownerEmail?: string;
+  createdBy?: string;
   image?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface CostEstimationParams {
@@ -19,27 +24,38 @@ export interface CostEstimationParams {
 }
 
 export interface User {
-  id: string;
-  name: string;
+  _id: string;
+  username: string;
   email: string;
-  role?: string;
-  avatar?: string;
+  phoneNumber: string;
+  image?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
-export interface AuthResponse {
-  token: string;
-  user: User;
+export interface ApiResponse<T> {
+  statusCode: number;
+  data: T;
+  message: string;
+  success: boolean;
 }
+
+export interface AuthResponseData {
+  user: User;
+  accessToken: string;
+}
+
+export type AuthResponse = ApiResponse<AuthResponseData>;
 
 export interface LoginCredentials {
   email: string;
   password: string;
 }
 
-export interface RegisterData {
-  name: string;
+export interface RegisterRequest {
+  username: string;
   email: string;
   password: string;
-  phone: string;
-  address: string;
+  phoneNumber: string;
+  imageFile: File;
 }

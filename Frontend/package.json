@@ -20,6 +20,7 @@
     "react-leaflet": "^5.0.0",
     "react-markdown": "^10.1.0",
     "react-router-dom": "^7.9.6",
+    "react-toastify": "^10.0.6",
     "tailwindcss": "^4.1.17",
     "three": "^0.181.2"
   },

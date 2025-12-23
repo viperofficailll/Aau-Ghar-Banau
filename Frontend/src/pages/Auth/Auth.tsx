@@ -1,9 +1,9 @@
-import  { useState } from "react";
+import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { Home, ArrowLeft, Loader2, AlertCircle } from "lucide-react";
-import type { LoginCredentials, RegisterData } from "../../types";
+import type { LoginCredentials, RegisterRequest } from "../../types";
 import { loginUser, registerUser } from "../../services/apiService";
 
 type LoginFormData = {
@@ -12,12 +12,12 @@ type LoginFormData = {
 };
 
 type RegisterFormData = {
-  name: string;
+  username: string;
   email: string;
   password: string;
   confirmPassword: string;
-  phone: string;
-  address: string;
+  phoneNumber: string;
+  image: FileList;
 };
 
 const Auth = () => {
@@ -32,16 +32,30 @@ const Auth = () => {
     },
   });
 
-  const registerForm = useForm<RegisterFormData>({
+  const {
+    register: registerRegister,
+    handleSubmit: handleRegisterSubmit,
+    formState: { errors: registerErrors },
+    getValues: getRegisterValues,
+    setError: setRegisterError,
+    reset: resetRegisterForm,
+  } = useForm<RegisterFormData>({
     defaultValues: {
-      name: "",
+      username: "",
       email: "",
       password: "",
       confirmPassword: "",
-      phone: "",
-      address: "",
+      phoneNumber: "",
+      image: undefined,
     },
   });
+
+  const {
+    register: loginRegister,
+    handleSubmit: handleLoginSubmit,
+    formState: { errors: loginErrors },
+    reset: resetLoginForm,
+  } = loginForm;
 
   const loginMutation = useMutation({
     mutationFn: (creds: LoginCredentials) => loginUser(creds),
@@ -53,11 +67,13 @@ const Auth = () => {
   });
 
   const registerMutation = useMutation({
-    mutationFn: (data: RegisterData) => registerUser(data),
-    onSuccess: () => {
-      localStorage.setItem("isLoggedIn", "true");
-      window.dispatchEvent(new Event("auth-change"));
-      navigate("/");
+    mutationFn: (data: RegisterRequest) => registerUser(data),
+    onSuccess: (_data, variables) => {
+      // Automatically log the user in after successful registration
+      loginMutation.mutate({
+        email: variables.email,
+        password: variables.password,
+      });
     },
   });
 
@@ -69,27 +85,38 @@ const Auth = () => {
   };
 
   const onRegisterSubmit = (data: RegisterFormData) => {
-    // Remove confirmPassword before sending to API
-    const { confirmPassword, ...registerData } = data;
-    registerMutation.mutate(registerData as RegisterData);
+    const imageFile = data.image?.[0];
+
+    if (!imageFile) {
+      setRegisterError("image", {
+        type: "manual",
+        message: "प्रोफाइल फोटो आवश्यक छ",
+      });
+      return;
+    }
+
+    const payload: RegisterRequest = {
+      username: data.username,
+      email: data.email,
+      password: data.password,
+      phoneNumber: data.phoneNumber,
+      imageFile,
+    };
+
+    registerMutation.mutate(payload);
   };
 
   const handleToggleMode = () => {
     setIsLogin(!isLogin);
-    loginForm.reset();
-    registerForm.reset();
+    resetLoginForm();
+    resetRegisterForm();
     loginMutation.reset();
     registerMutation.reset();
   };
 
-  // Get the active form
-  const activeForm = isLogin ? loginForm : registerForm;
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-    watch,
-  } = activeForm;
+  const formSubmitHandler = isLogin
+    ? handleLoginSubmit(onLoginSubmit)
+    : handleRegisterSubmit(onRegisterSubmit);
 
   return (
     <div className="flex flex-col items-center justify-center py-16 px-4">
@@ -117,7 +144,7 @@ const Auth = () => {
           {isLogin ? "लग-इन (Login)" : "दर्ता गर्नुहोस् (Register)"}
         </h2>
 
-        {error && (
+          {error && (
           <div className="mb-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg flex items-center">
             <AlertCircle className="w-4 h-4 mr-2" />
             {isLogin
@@ -126,33 +153,30 @@ const Auth = () => {
           </div>
         )}
 
-        <form
-          onSubmit={handleSubmit(isLogin ? onLoginSubmit : onRegisterSubmit)}
-          className="space-y-5"
-        >
-          {/* Name field - only for registration */}
+        <form onSubmit={formSubmitHandler} className="space-y-5">
+          {/* Username field - only for registration */}
           {!isLogin && (
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                पूरा नाम
+                प्रयोगकर्ता नाम
               </label>
               <input
                 type="text"
-                {...register("name", {
-                  required: "नाम आवश्यक छ",
+                {...registerRegister("username", {
+                  required: "प्रयोगकर्ता नाम आवश्यक छ",
                   minLength: {
-                    value: 2,
-                    message: "नाम कम्तिमा २ अक्षर हुनुपर्छ",
+                    value: 5,
+                    message: "प्रयोगकर्ता नाम कम्तिमा ५ अक्षर हुनुपर्छ",
                   },
                 })}
                 className={`w-full p-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-gray-900 bg-white ${
-                  errors.name ? "border-red-500" : "border-gray-200"
+                  registerErrors.username ? "border-red-500" : "border-gray-200"
                 }`}
-                placeholder="Ram Sharma"
+                placeholder="ramsharma123"
               />
-              {errors.name && (
+              {registerErrors.username && (
                 <p className="text-red-500 text-xs mt-1">
-                  {errors.name.message}
+                  {registerErrors.username.message}
                 </p>
               )}
             </div>
@@ -165,21 +189,31 @@ const Auth = () => {
             </label>
             <input
               type="email"
-              {...register("email", {
-                required: "इमेल आवश्यक छ",
-                pattern: {
-                  value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                  message: "वैध इमेल ठेगाना प्रविष्ट गर्नुहोस्",
-                },
-              })}
+              {...(isLogin
+                ? loginRegister("email", {
+                    required: "इमेल आवश्यक छ",
+                    pattern: {
+                      value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                      message: "वैध इमेल ठेगाना प्रविष्ट गर्नुहोस्",
+                    },
+                  })
+                : registerRegister("email", {
+                    required: "इमेल आवश्यक छ",
+                    pattern: {
+                      value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                      message: "वैध इमेल ठेगाना प्रविष्ट गर्नुहोस्",
+                    },
+                  }))}
               className={`w-full p-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-gray-900 bg-white ${
-                errors.email ? "border-red-500" : "border-gray-200"
+                (isLogin ? loginErrors.email : registerErrors.email)
+                  ? "border-red-500"
+                  : "border-gray-200"
               }`}
               placeholder="example@email.com"
             />
-            {errors.email && (
+            {(isLogin ? loginErrors.email : registerErrors.email) && (
               <p className="text-red-500 text-xs mt-1">
-                {errors.email.message}
+                {(isLogin ? loginErrors.email : registerErrors.email)?.message}
               </p>
             )}
           </div>
@@ -192,49 +226,45 @@ const Auth = () => {
               </label>
               <input
                 type="text"
-                {...register("phone", {
+                {...registerRegister("phoneNumber", {
                   required: "फोन नम्बर आवश्यक छ",
                   pattern: {
-                    value: /^[0-9]{7,15}$/,
-                    message: "वैध फोन नम्बर प्रविष्ट गर्नुहोस्",
+                    value: /^\d{10}$/,
+                    message: "फोन नम्बर ठीक १० अंक हुनुपर्छ",
                   },
                 })}
                 className={`w-full p-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-gray-900 bg-white ${
-                  errors.phone ? "border-red-500" : "border-gray-200"
+                  registerErrors.phoneNumber ? "border-red-500" : "border-gray-200"
                 }`}
                 placeholder="9800000000"
               />
-              {errors.phone && (
+              {registerErrors.phoneNumber && (
                 <p className="text-red-500 text-xs mt-1">
-                  {errors.phone.message}
+                  {registerErrors.phoneNumber.message}
                 </p>
               )}
             </div>
           )}
 
-          {/* Address field - only for registration */}
+          {/* Profile image field - only for registration */}
           {!isLogin && (
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                ठेगाना
+                प्रोफाइल फोटो
               </label>
               <input
-                type="text"
-                {...register("address", {
-                  required: "ठेगाना आवश्यक छ",
-                  minLength: {
-                    value: 3,
-                    message: "ठेगाना कम्तिमा ३ अक्षर हुनुपर्छ",
-                  },
+                type="file"
+                accept="image/*"
+                {...registerRegister("image", {
+                  required: "प्रोफाइल फोटो आवश्यक छ",
                 })}
                 className={`w-full p-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-gray-900 bg-white ${
-                  errors.address ? "border-red-500" : "border-gray-200"
+                  registerErrors.image ? "border-red-500" : "border-gray-200"
                 }`}
-                placeholder="Kathmandu, Nepal"
               />
-              {errors.address && (
+              {registerErrors.image && (
                 <p className="text-red-500 text-xs mt-1">
-                  {errors.address.message}
+                  {registerErrors.image.message}
                 </p>
               )}
             </div>
@@ -247,21 +277,32 @@ const Auth = () => {
             </label>
             <input
               type="password"
-              {...register("password", {
-                required: "पासवर्ड आवश्यक छ",
-                minLength: {
-                  value: 6,
-                  message: "पासवर्ड कम्तिमा ६ अक्षर हुनुपर्छ",
-                },
-              })}
+              {...(isLogin
+                ? loginRegister("password", {
+                    required: "पासवर्ड आवश्यक छ",
+                    minLength: {
+                      value: 1,
+                      message: "पासवर्ड आवश्यक छ",
+                    },
+                  })
+                : registerRegister("password", {
+                    required: "पासवर्ड आवश्यक छ",
+                    minLength: {
+                      value: 8,
+                      message: "पासवर्ड कम्तिमा ८ अक्षर हुनुपर्छ",
+                    },
+                  }))}
               className={`w-full p-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-gray-900 bg-white ${
-                errors.password ? "border-red-500" : "border-gray-200"
+                (isLogin ? loginErrors.password : registerErrors.password)
+                  ? "border-red-500"
+                  : "border-gray-200"
               }`}
               placeholder="••••••••"
             />
-            {errors.password && (
+            {(isLogin ? loginErrors.password : registerErrors.password) && (
               <p className="text-red-500 text-xs mt-1">
-                {errors.password.message}
+                {(isLogin ? loginErrors.password : registerErrors.password)
+                  ?.message}
               </p>
             )}
           </div>
@@ -274,19 +315,22 @@ const Auth = () => {
               </label>
               <input
                 type="password"
-                {...register("confirmPassword", {
+                {...registerRegister("confirmPassword", {
                   required: "पासवर्ड पुष्टि आवश्यक छ",
                   validate: (value) =>
-                    value === watch("password") || "पासवर्ड मेल खाएन",
+                    value === getRegisterValues("password") ||
+                    "पासवर्ड मेल खाएन",
                 })}
                 className={`w-full p-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-gray-900 bg-white ${
-                  errors.confirmPassword ? "border-red-500" : "border-gray-200"
+                  registerErrors.confirmPassword
+                    ? "border-red-500"
+                    : "border-gray-200"
                 }`}
                 placeholder="••••••••"
               />
-              {errors.confirmPassword && (
+              {registerErrors.confirmPassword && (
                 <p className="text-red-500 text-xs mt-1">
-                  {errors.confirmPassword.message}
+                  {registerErrors.confirmPassword.message}
                 </p>
               )}
             </div>

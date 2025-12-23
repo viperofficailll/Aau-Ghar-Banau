@@ -1,37 +1,32 @@
-import React, { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Home, Menu, User, LogIn, X, LayoutGrid, LogOut } from "lucide-react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { logoutUser } from "../services/apiService";
 
 const Header = () => {
   const navigate = useNavigate();
-  const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  // UI DEV MODE: Defaulting to false (Logged Out) to show Login button.
-  // Change to true to see Log Out button.
-  // const [isLoggedIn, setIsLoggedIn] = useState(localStorage.getItem('isLoggedIn') === 'true');
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(
+    localStorage.getItem("isLoggedIn") === "true"
+  );
 
-  /* 
-  // AUTH STATE CHECK COMMENTED OUT FOR UI DEV
   // Listen for auth changes from other components (Profile, Login)
   useEffect(() => {
     const handleAuthChange = () => {
-      setIsLoggedIn(localStorage.getItem('isLoggedIn') === 'true');
+      setIsLoggedIn(localStorage.getItem("isLoggedIn") === "true");
     };
 
     // Listen for custom event (same tab) and storage event (cross tab)
-    window.addEventListener('auth-change', handleAuthChange);
-    window.addEventListener('storage', handleAuthChange);
+    window.addEventListener("auth-change", handleAuthChange);
+    window.addEventListener("storage", handleAuthChange);
 
     return () => {
-      window.removeEventListener('auth-change', handleAuthChange);
-      window.removeEventListener('storage', handleAuthChange);
+      window.removeEventListener("auth-change", handleAuthChange);
+      window.removeEventListener("storage", handleAuthChange);
     };
   }, []);
-  */
 
   const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
 
@@ -43,7 +38,7 @@ const Header = () => {
   const handleLogout = async () => {
     await logoutUser();
     // Dispatch event to update state immediately
-    // window.dispatchEvent(new Event('auth-change'));
+    window.dispatchEvent(new Event("auth-change"));
     setIsMenuOpen(false);
     navigate("/");
   };
@@ -63,7 +58,7 @@ const Header = () => {
   }, []);
 
   return (
-    <div className="fixed top-4 inset-x-0 z-[1000] flex justify-center px-4 pointer-events-none">
+    <div className="fixed top-4 inset-x-0 z-1000 flex justify-center px-4 pointer-events-none">
       <header className="w-full max-w-7xl pointer-events-auto" ref={menuRef}>
         <div className="bg-white/85 backdrop-blur-md shadow-lg border border-white/40 rounded-full px-6 h-16 flex items-center justify-between transition-all duration-300 hover:shadow-xl hover:bg-white/95">
           {/* Left: Brand */}
@@ -95,7 +90,7 @@ const Header = () => {
 
             {/* Dropdown Menu */}
             {isMenuOpen && (
-              <div className="absolute right-0 top-12 w-64 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl py-2 border border-white/20 animate-in fade-in slide-in-from-top-2 overflow-hidden z-[1001]">
+              <div className="absolute right-0 top-12 w-64 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl py-2 border border-white/20 animate-in fade-in slide-in-from-top-2 overflow-hidden z-1001">
                 <div className="px-4 py-2 border-b border-gray-100 mb-1">
                   <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
                     Menu
