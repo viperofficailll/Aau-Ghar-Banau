@@ -8,7 +8,6 @@ import { loginSchema } from "../Schemas/loginSchema.js";
 import bcrypt from "bcryptjs";
 
 export const registeruser = async (req: Request, res: Response) => {
-  console.log("phoneNumber:", req.body.phoneNumber);
   const result = registerSchema.safeParse(req.body);
   if (!result.success) {
     const errors = result.error.issues.map((err) => ({

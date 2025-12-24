@@ -23,7 +23,7 @@ const BlueprintResult = () => {
       </p>
 
       <div className="bg-white p-4 shadow-xl rounded-xl border border-gray-200 mb-8">
-        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-gray-100">
+        <div className="relative aspect-4/3 w-full overflow-hidden rounded-lg bg-gray-100">
           <img
             src={imageUrl}
             alt="Generated Blueprint"
