@@ -3,4 +3,3 @@
 config.env
 
 /src/generated/prisma
-.env

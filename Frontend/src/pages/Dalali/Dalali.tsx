@@ -129,7 +129,13 @@ const LocationController = ({
       map.off("locationfound", handleLocationFound);
       map.off("locationerror", handleLocationError);
     };
-  }, [map, onLocationComplete, triggerLocation, onLocationFound, performLocate]);
+  }, [
+    map,
+    onLocationComplete,
+    triggerLocation,
+    onLocationFound,
+    performLocate,
+  ]);
 
   useEffect(() => {
     if (position && markerRef.current) {
@@ -220,6 +226,8 @@ const Dalali = () => {
       setPreviewImage(null);
     },
   });
+
+  const isSubmitting = addPropertyMutation.isPending;
 
   const ensureAuthenticated = () => {
     if (!hasToken()) {
@@ -608,15 +616,20 @@ const Dalali = () => {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    मालिकको नाम (Owner Name) <span className="text-red-500">*</span>
+                    मालिकको नाम (Owner Name){" "}
+                    <span className="text-red-500">*</span>
                   </label>
                   <input
-                    {...register("ownerName", { required: "मालिकको नाम आवश्यक छ" })}
+                    {...register("ownerName", {
+                      required: "मालिकको नाम आवश्यक छ",
+                    })}
                     className="w-full border border-gray-300 p-2 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 bg-white"
                     placeholder="Owner full name"
                   />
                   {errors.ownerName && (
-                    <p className="text-red-500 text-xs">{errors.ownerName.message}</p>
+                    <p className="text-red-500 text-xs">
+                      {errors.ownerName.message}
+                    </p>
                   )}
                 </div>
 
@@ -649,9 +662,36 @@ const Dalali = () => {
 
                 <button
                   type="submit"
-                  className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 font-bold shadow-lg shadow-blue-500/30 transition-all"
+                  disabled={isSubmitting}
+                  className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 font-bold shadow-lg shadow-blue-500/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
-                  पेश गर्नुहोस् (Submit)
+                  {isSubmitting ? (
+                    <>
+                      <svg
+                        className="animate-spin h-5 w-5 text-white"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                      >
+                        <circle
+                          className="opacity-25"
+                          cx="12"
+                          cy="12"
+                          r="10"
+                          stroke="currentColor"
+                          strokeWidth="4"
+                        ></circle>
+                        <path
+                          className="opacity-75"
+                          fill="currentColor"
+                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                        ></path>
+                      </svg>
+                      <span>पेश गर्दै...</span>
+                    </>
+                  ) : (
+                    "पेश गर्नुहोस् (Submit)"
+                  )}
                 </button>
               </form>
             </div>

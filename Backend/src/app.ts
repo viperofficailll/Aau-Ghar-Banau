@@ -5,6 +5,7 @@ import { errorHandler } from "./Midddlewares/errorHandler.js";
 import { AuthRouter } from "./Routes/auth.routes.js";
 import { userRouter } from "./Routes/user.routes.js";
 import { propertyRouter } from "./Routes/property.routes.js";
+import { costEstimator } from "./Routes/costestimation.routes.js";
 
 export const app = express();
 
@@ -35,4 +36,5 @@ app.use(
 app.use("/api/v1/gharbanau/auth", AuthRouter);
 app.use("/api/v1/gharbanau/user", userRouter);
 app.use("/api/v1/gharbanau/property", propertyRouter);
+app.use("/api/v1/gharbanau/cost-estimation", costEstimator);
 app.use(errorHandler);

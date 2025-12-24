@@ -144,7 +144,7 @@ const Auth = () => {
           {isLogin ? "लग-इन (Login)" : "दर्ता गर्नुहोस् (Register)"}
         </h2>
 
-          {error && (
+        {error && (
           <div className="mb-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg flex items-center">
             <AlertCircle className="w-4 h-4 mr-2" />
             {isLogin
@@ -234,7 +234,9 @@ const Auth = () => {
                   },
                 })}
                 className={`w-full p-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-gray-900 bg-white ${
-                  registerErrors.phoneNumber ? "border-red-500" : "border-gray-200"
+                  registerErrors.phoneNumber
+                    ? "border-red-500"
+                    : "border-gray-200"
                 }`}
                 placeholder="9800000000"
               />
@@ -301,8 +303,10 @@ const Auth = () => {
             />
             {(isLogin ? loginErrors.password : registerErrors.password) && (
               <p className="text-red-500 text-xs mt-1">
-                {(isLogin ? loginErrors.password : registerErrors.password)
-                  ?.message}
+                {
+                  (isLogin ? loginErrors.password : registerErrors.password)
+                    ?.message
+                }
               </p>
             )}
           </div>
@@ -339,10 +343,13 @@ const Auth = () => {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-colors font-bold shadow-lg shadow-blue-500/30 mt-2 flex justify-center items-center disabled:opacity-70 disabled:cursor-not-allowed"
+            className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-colors font-bold shadow-lg shadow-blue-500/30 mt-2 flex justify-center items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
           >
             {isLoading ? (
-              <Loader2 className="animate-spin w-5 h-5" />
+              <>
+                <Loader2 className="animate-spin w-5 h-5" />
+                <span>{isLogin ? "लग-इन गर्दै..." : "खाता खोल्दै..."}</span>
+              </>
             ) : isLogin ? (
               "लग-इन गर्नुहोस्"
             ) : (
