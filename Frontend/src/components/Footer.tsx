@@ -1,10 +1,11 @@
 import { Link } from "react-router-dom";
 import { Home, Facebook, Twitter, Instagram } from "lucide-react";
+import { ACCESSIBILITY_STYLES } from "../utils/cardStyles";
 
 const Footer = () => {
   return (
     <footer className="bg-white pt-12 md:pt-20 pb-8 md:pb-10 border-t border-slate-100 mt-auto">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12 mb-12 md:mb-16">
           {/* Brand Section: Spans full width on mobile (col-span-2), spans 2 cols on desktop */}
           <div className="col-span-2 md:col-span-2 pr-0 md:pr-8">
@@ -31,7 +32,7 @@ const Footer = () => {
               <li>
                 <Link
                   to="/cost-estimation"
-                  className="hover:text-blue-600 transition-colors hover:pl-2 duration-200 block"
+                  className={`hover:text-blue-600 hover:pl-2 block ${ACCESSIBILITY_STYLES.focusRing} rounded transition-all duration-300`}
                 >
                   लागत अनुमान
                 </Link>
@@ -39,7 +40,7 @@ const Footer = () => {
               <li>
                 <Link
                   to="/blueprint"
-                  className="hover:text-blue-600 transition-colors hover:pl-2 duration-200 block"
+                  className={`hover:text-blue-600 hover:pl-2 block ${ACCESSIBILITY_STYLES.focusRing} rounded transition-all duration-300`}
                 >
                   नक्सा डिजाइन
                 </Link>
@@ -47,7 +48,7 @@ const Footer = () => {
               <li>
                 <Link
                   to="/3d-home"
-                  className="hover:text-blue-600 transition-colors hover:pl-2 duration-200 block"
+                  className={`hover:text-blue-600 hover:pl-2 block ${ACCESSIBILITY_STYLES.focusRing} rounded transition-all duration-300`}
                 >
                   थ्रीडी मोडल
                 </Link>
@@ -55,7 +56,7 @@ const Footer = () => {
               <li>
                 <Link
                   to="/dalali"
-                  className="hover:text-blue-600 transition-colors hover:pl-2 duration-200 block"
+                  className={`hover:text-blue-600 hover:pl-2 block ${ACCESSIBILITY_STYLES.focusRing} rounded transition-all duration-300`}
                 >
                   घर जग्गा
                 </Link>
@@ -69,8 +70,22 @@ const Footer = () => {
               सम्पर्क
             </h4>
             <ul className="space-y-3 md:space-y-4 text-slate-500 text-sm md:text-base">
-              <li className="break-words">info@aaugharbanau.com</li>
-              <li>+977 9800000000</li>
+              <li className="break-words">
+                <a 
+                  href="mailto:info@aaugharbanau.com"
+                  className={`hover:text-blue-600 ${ACCESSIBILITY_STYLES.focusRing} rounded transition-colors duration-300`}
+                >
+                  info@aaugharbanau.com
+                </a>
+              </li>
+              <li>
+                <a 
+                  href="tel:+9779800000000"
+                  className={`hover:text-blue-600 ${ACCESSIBILITY_STYLES.focusRing} rounded transition-colors duration-300`}
+                >
+                  +977 9800000000
+                </a>
+              </li>
               <li>पोखरा, नेपाल</li>
             </ul>
           </div>
@@ -84,19 +99,22 @@ const Footer = () => {
           <div className="flex gap-6 text-slate-400">
             <a
               href="#"
-              className="hover:text-blue-600 transition-colors flex items-center justify-center p-2 rounded-full hover:bg-blue-50"
+              className={`hover:text-blue-600 flex items-center justify-center p-2 rounded-full hover:bg-blue-50 ${ACCESSIBILITY_STYLES.focusRing} transition-all duration-300`}
+              aria-label="Follow us on Facebook"
             >
               <Facebook className="w-5 h-5" />
             </a>
             <a
               href="#"
-              className="hover:text-blue-600 transition-colors flex items-center justify-center p-2 rounded-full hover:bg-blue-50"
+              className={`hover:text-blue-600 flex items-center justify-center p-2 rounded-full hover:bg-blue-50 ${ACCESSIBILITY_STYLES.focusRing} transition-all duration-300`}
+              aria-label="Follow us on Twitter"
             >
               <Twitter className="w-5 h-5" />
             </a>
             <a
               href="#"
-              className="hover:text-blue-600 transition-colors flex items-center justify-center p-2 rounded-full hover:bg-blue-50"
+              className={`hover:text-blue-600 flex items-center justify-center p-2 rounded-full hover:bg-blue-50 ${ACCESSIBILITY_STYLES.focusRing} transition-all duration-300`}
+              aria-label="Follow us on Instagram"
             >
               <Instagram className="w-5 h-5" />
             </a>

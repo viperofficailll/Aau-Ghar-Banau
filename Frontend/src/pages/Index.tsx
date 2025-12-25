@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import  { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -12,6 +12,7 @@ import {
   Shield,
   Users,
 } from "lucide-react";
+import { ACCESSIBILITY_STYLES } from "../utils/cardStyles";
 
 const Index = () => {
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
@@ -33,6 +34,11 @@ const Index = () => {
     return () => window.removeEventListener("mousemove", handleMouseMove);
   }, []);
 
+  // Use mousePos for future parallax effects
+  const parallaxStyle = {
+    transform: `translate(${mousePos.x * 2}px, ${mousePos.y * 2}px)`,
+  };
+
   return (
     <div className="flex flex-col min-h-screen font-sans text-slate-800 bg-white selection:bg-blue-100 overflow-x-hidden">
       {/* --- Hero Section: Blueish Theme --- */}
@@ -45,7 +51,10 @@ const Index = () => {
 
         {/* Abstract Background Shapes */}
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none opacity-20">
-          <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-white rounded-full blur-[120px]"></div>
+          <div 
+            className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-white rounded-full blur-[120px]"
+            style={parallaxStyle}
+          ></div>
           <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-400 rounded-full blur-[120px]"></div>
         </div>
 
@@ -60,7 +69,7 @@ const Index = () => {
           }}
         ></div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="flex flex-col items-center text-center">
             {/* --- Centered Content: Value Prop --- */}
             <div className="max-w-4xl mx-auto relative z-20 flex flex-col items-center">
@@ -97,13 +106,16 @@ const Index = () => {
               >
                 <Link
                   to="/choose"
-                  className="group relative inline-flex justify-center items-center px-8 py-4 text-lg font-bold rounded-2xl text-blue-900 bg-white overflow-hidden transition-all hover:bg-blue-50 hover:shadow-xl hover:shadow-blue-900/20 hover:-translate-y-1"
+                  className={`group relative inline-flex justify-center items-center px-8 py-4 text-lg font-bold rounded-2xl text-blue-900 bg-white overflow-hidden hover:bg-blue-50 hover:shadow-xl hover:shadow-blue-900/20 hover:-translate-y-1 transition-all duration-300 ${ACCESSIBILITY_STYLES.focusRing}`}
                 >
                   सेवा सुरु गर्नुहोस्{" "}
-                  <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform duration-300" />
                 </Link>
 
-                <button className="inline-flex justify-center items-center px-8 py-4 text-lg font-bold rounded-2xl text-white bg-white/10 border border-white/20 hover:bg-white/20 backdrop-blur-sm transition-all">
+                <button 
+                  className={`inline-flex justify-center items-center px-8 py-4 text-lg font-bold rounded-2xl text-white bg-white/10 border border-white/20 hover:bg-white/20 backdrop-blur-sm transition-all duration-300 ${ACCESSIBILITY_STYLES.focusRing}`}
+                  aria-label="Watch demo video"
+                >
                   <PlayCircle className="mr-2 h-5 w-5" />
                   डेमो भिडियो
                 </button>
@@ -148,7 +160,7 @@ const Index = () => {
 
       {/* --- Stats Strip (Overlapping) --- */}
       <div className="relative z-30 -mt-12 px-4">
-        <div className="max-w-7xl mx-auto bg-white rounded-2xl shadow-xl border border-slate-100 p-8 flex flex-wrap justify-around gap-8">
+        <div className="max-w-6xl mx-auto bg-white rounded-2xl shadow-xl border border-slate-100 p-8 flex flex-wrap justify-around gap-8">
           {[
             { icon: TrendingUp, label: "डिजाइनहरू", value: "५००+" },
             { icon: Shield, label: "लागत यथार्थता", value: "९८%" },
@@ -156,7 +168,7 @@ const Index = () => {
           ].map((stat, i) => (
             <div key={i} className="flex items-center gap-4 group">
               <div className="p-3 rounded-xl bg-blue-50 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300">
-                <stat.icon className="w-6 h-6 text-blue-500 group-hover:text-white transition-colors" />
+                <stat.icon className="w-6 h-6 text-blue-500 group-hover:text-white transition-colors duration-300" />
               </div>
               <div>
                 <div className="text-2xl font-black text-slate-900 leading-none mb-1">
@@ -173,7 +185,7 @@ const Index = () => {
 
       {/* --- Features Section (Bento Grid) --- */}
       <section className="py-24 bg-[#FAFAFA]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-4xl font-bold text-slate-900 mb-4">
               तपाईंको लागि हाम्रा सेवाहरु
@@ -188,7 +200,7 @@ const Index = () => {
             {/* Large Card Left */}
             <Link
               to="/choose"
-              className="md:col-span-2 group relative bg-white rounded-[2rem] p-10 shadow-sm border border-slate-200 overflow-hidden hover:shadow-xl hover:border-blue-300 transition-all duration-500 hover:-translate-y-1"
+              className={`md:col-span-2 group relative bg-white rounded-[2rem] p-10 shadow-sm border border-slate-200 overflow-hidden hover:shadow-xl hover:border-blue-300 transition-all duration-500 hover:-translate-y-1 ${ACCESSIBILITY_STYLES.focusRing}`}
             >
               <div className="absolute top-0 right-0 w-64 h-64 bg-blue-50 rounded-full blur-3xl -mr-16 -mt-16 transition-transform duration-700 group-hover:scale-150"></div>
 
@@ -205,7 +217,7 @@ const Index = () => {
                     विस्तृत विवरण सेकेन्डमै प्राप्त गर्नुहोस्।
                   </p>
                 </div>
-                <div className="flex items-center text-blue-600 font-bold group-hover:translate-x-2 transition-transform">
+                <div className="flex items-center text-blue-600 font-bold group-hover:translate-x-2 transition-transform duration-300">
                   प्रयोग गर्नुहोस् <ArrowRight className="ml-2 w-5 h-5" />
                 </div>
               </div>
@@ -214,7 +226,7 @@ const Index = () => {
             {/* Tall Card Right */}
             <Link
               to="/choose"
-              className="md:row-span-2 group relative bg-slate-900 rounded-[2rem] p-10 shadow-xl shadow-slate-900/20 overflow-hidden hover:-translate-y-1 transition-all duration-500"
+              className={`md:row-span-2 group relative bg-slate-900 rounded-[2rem] p-10 shadow-xl shadow-slate-900/20 overflow-hidden hover:-translate-y-1 transition-all duration-500 ${ACCESSIBILITY_STYLES.focusRing}`}
             >
               <div className="absolute inset-0 bg-gradient-to-b from-slate-800 to-slate-900"></div>
               <div className="absolute top-0 left-0 w-full h-full bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20"></div>
@@ -231,7 +243,7 @@ const Index = () => {
                   डिग्री भ्यू र विभिन्न डिजाइन विकल्पहरु।
                 </p>
 
-                <div className="mt-auto relative h-48 w-full bg-slate-800/50 rounded-2xl border border-white/5 overflow-hidden group-hover:border-blue-500/30 transition-colors">
+                <div className="mt-auto relative h-48 w-full bg-slate-800/50 rounded-2xl border border-white/5 overflow-hidden group-hover:border-blue-500/30 transition-colors duration-300">
                   <div className="absolute inset-0 flex items-center justify-center">
                     <Box className="w-20 h-20 text-slate-700 animate-float" />
                   </div>
@@ -244,7 +256,7 @@ const Index = () => {
             {/* Small Card 1 */}
             <Link
               to="/choose"
-              className="group bg-white rounded-[2rem] p-8 shadow-sm border border-slate-200 hover:shadow-xl hover:border-purple-300 transition-all duration-500 hover:-translate-y-1"
+              className={`group bg-white rounded-[2rem] p-8 shadow-sm border border-slate-200 hover:shadow-xl hover:border-purple-300 transition-all duration-500 hover:-translate-y-1 ${ACCESSIBILITY_STYLES.focusRing}`}
             >
               <div className="w-12 h-12 bg-purple-100 rounded-2xl flex items-center justify-center mb-6 text-purple-600 group-hover:scale-110 transition-transform duration-300">
                 <PenTool className="w-6 h-6" />
@@ -260,7 +272,7 @@ const Index = () => {
             {/* Small Card 2 */}
             <Link
               to="/choose"
-              className="group bg-white rounded-[2rem] p-8 shadow-sm border border-slate-200 hover:shadow-xl hover:border-orange-300 transition-all duration-500 hover:-translate-y-1"
+              className={`group bg-white rounded-[2rem] p-8 shadow-sm border border-slate-200 hover:shadow-xl hover:border-orange-300 transition-all duration-500 hover:-translate-y-1 ${ACCESSIBILITY_STYLES.focusRing}`}
             >
               <div className="w-12 h-12 bg-orange-100 rounded-2xl flex items-center justify-center mb-6 text-orange-600 group-hover:scale-110 transition-transform duration-300">
                 <Search className="w-6 h-6" />
@@ -278,7 +290,7 @@ const Index = () => {
 
       {/* --- How it works (Steps) --- */}
       <section className="py-24 bg-white border-t border-slate-100">
-        <div className="max-w-5xl mx-auto px-4">
+        <div className="max-w-6xl mx-auto px-4">
           <div className="text-center mb-16">
             <span className="text-blue-600 font-bold tracking-wider text-sm uppercase">
               प्रक्रिया
@@ -332,7 +344,7 @@ const Index = () => {
 
       {/* --- CTA Section --- */}
       <section className="py-20 px-4 bg-slate-50">
-        <div className="max-w-5xl mx-auto bg-slate-900 rounded-[3rem] p-12 md:p-24 text-center text-white shadow-2xl shadow-slate-900/20 relative overflow-hidden group">
+        <div className="max-w-6xl mx-auto bg-slate-900 rounded-[3rem] p-12 md:p-24 text-center text-white shadow-2xl shadow-slate-900/20 relative overflow-hidden group">
           {/* Decoration */}
           <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-600/20 rounded-full blur-[100px] -mr-20 -mt-20 pointer-events-none"></div>
           <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-purple-600/10 rounded-full blur-[80px] -ml-20 -mb-20 pointer-events-none"></div>
@@ -346,7 +358,7 @@ const Index = () => {
 
           <Link
             to="/choose"
-            className="inline-flex items-center bg-blue-600 text-white px-10 py-5 rounded-2xl font-bold text-lg hover:bg-blue-500 transition-all hover:scale-105 hover:shadow-2xl hover:shadow-blue-900/50 relative z-10"
+            className={`inline-flex items-center bg-blue-600 text-white px-10 py-5 rounded-2xl font-bold text-lg hover:bg-blue-500 hover:scale-105 hover:shadow-2xl hover:shadow-blue-900/50 relative z-10 transition-all duration-300 ${ACCESSIBILITY_STYLES.focusRing}`}
           >
             अहिले सुरु गर्नुहोस् <ArrowRight className="ml-2 w-5 h-5" />
           </Link>

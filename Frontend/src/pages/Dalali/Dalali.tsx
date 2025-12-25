@@ -21,10 +21,13 @@ import {
   Upload,
   Image as ImageIcon,
   Phone,
+  Eye,
+  AlertTriangle,
 } from "lucide-react";
 import L from "leaflet";
 import { toast } from "react-toastify";
 import { getProperties, addProperty } from "../../services/apiService";
+import ErrorHandler from "../../utils/errorHandler";
 
 // Component to handle clicks
 const MapEvents = ({
@@ -212,9 +215,13 @@ const Dalali = () => {
     }
   }, []);
 
-  const { data: staticProperties } = useQuery({
+  const { data: staticProperties, isLoading: isLoadingProperties, error: propertiesError } = useQuery({
     queryKey: ["properties"],
     queryFn: getProperties,
+    retry: (failureCount, error) => {
+      return ErrorHandler.shouldRetry(error, failureCount);
+    },
+    retryDelay: (attemptIndex) => ErrorHandler.getRetryDelay(attemptIndex),
   });
 
   const addPropertyMutation = useMutation({
@@ -224,6 +231,16 @@ const Dalali = () => {
       setIsModalOpen(false);
       reset();
       setPreviewImage(null);
+      toast.success("Property added successfully!");
+    },
+    onError: (error: any) => {
+      const apiError = ErrorHandler.handleApiError(error);
+      toast.error(apiError.message);
+      
+      // Handle authentication errors
+      if (ErrorHandler.isAuthError(error)) {
+        ErrorHandler.handleAuthError(error);
+      }
     },
   });
 
@@ -261,25 +278,98 @@ const Dalali = () => {
 
   const allProperties = staticProperties || [];
 
+  // Show loading overlay when properties are loading
+  if (isLoadingProperties) {
+    return (
+      <div className="h-dvh w-full relative overflow-hidden">
+        <div className="absolute inset-0 bg-gray-100 flex items-center justify-center z-50">
+          <div className="text-center">
+            <Loader2 className="w-12 h-12 animate-spin text-blue-600 mx-auto mb-4" />
+            <p className="text-gray-600 text-lg">Loading properties...</p>
+            <p className="text-gray-500 text-sm">सम्पत्तिहरू लोड गर्दै...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Show error state if properties failed to load
+  if (propertiesError) {
+    const apiError = ErrorHandler.handleApiError(propertiesError);
+    
+    return (
+      <div className="h-dvh w-full relative overflow-hidden">
+        <div className="absolute inset-0 bg-gray-100 flex items-center justify-center z-50">
+          <div className="text-center">
+            <div className="bg-white rounded-lg shadow-lg p-8 max-w-md">
+              <div className="text-red-500 mb-4">
+                <AlertTriangle className="w-16 h-16 mx-auto" />
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                Failed to Load Properties
+              </h3>
+              <p className="text-gray-600 mb-4">
+                {apiError.message}
+              </p>
+              <p className="text-gray-500 text-sm mb-6">
+                सम्पत्तिहरू लोड गर्न सकिएन।
+              </p>
+              
+              <div className="flex gap-3 justify-center">
+                {ErrorHandler.isNetworkError(propertiesError) ? (
+                  <button
+                    onClick={() => window.location.reload()}
+                    className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                  >
+                    Check Connection & Retry
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => window.location.reload()}
+                    className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                  >
+                    Retry / पुनः प्रयास
+                  </button>
+                )}
+                
+                <Link
+                  to="/choose"
+                  className="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+                >
+                  Go Back
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const handleSearch = async () => {
     if (!searchQuery.trim()) return;
     setIsSearching(true);
 
-    const foundProp = allProperties.find((p) =>
-      p.title.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-    if (foundProp) {
-      setFlyToTarget({ lat: foundProp.lat, lng: foundProp.lng, zoom: 18 });
-      setIsSearching(false);
-      return;
-    }
-
     try {
+      const foundProp = allProperties.find((p) =>
+        p.title.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+      if (foundProp) {
+        setFlyToTarget({ lat: foundProp.lat, lng: foundProp.lng, zoom: 18 });
+        setIsSearching(false);
+        return;
+      }
+
       const response = await fetch(
         `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(
           searchQuery
         )}&countrycodes=np`
       );
+      
+      if (!response.ok) {
+        throw new Error(`Search service error: ${response.status}`);
+      }
+      
       const data = await response.json();
 
       if (data && data.length > 0) {
@@ -290,10 +380,20 @@ const Dalali = () => {
           zoom: 14,
         });
       } else {
-        alert("स्थान भेटिएन (Location not found)");
+        toast.info("स्थान भेटिएन (Location not found)");
       }
     } catch (error) {
       console.error("Search error:", error);
+      
+      if (error instanceof Error) {
+        if (error.message.includes("Failed to fetch")) {
+          toast.error("Network error. Please check your connection and try again.");
+        } else {
+          toast.error("Search failed. Please try again.");
+        }
+      } else {
+        toast.error("Search failed. Please try again.");
+      }
     } finally {
       setIsSearching(false);
     }
@@ -455,7 +555,7 @@ const Dalali = () => {
                         {prop.type === "House" ? "घर" : "जग्गा"}
                       </span>
                     </div>
-                    <div className="text-sm text-gray-700 flex items-center gap-2 bg-blue-50 p-2 rounded-md">
+                    <div className="text-sm text-gray-700 flex items-center gap-2 bg-blue-50 p-2 rounded-md mb-3">
                       <Phone className="w-3 h-3 text-blue-600" />
                       <a
                         href={`tel:${prop.contact}`}
@@ -464,6 +564,13 @@ const Dalali = () => {
                         {prop.contact}
                       </a>
                     </div>
+                    <button
+                      onClick={() => navigate(`/property/${prop.id}`)}
+                      className="w-full bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 text-sm"
+                    >
+                      <Eye className="w-4 h-4" />
+                      View Details
+                    </button>
                   </div>
                 </Popup>
               </Marker>

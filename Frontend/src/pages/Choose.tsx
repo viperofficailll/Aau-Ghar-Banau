@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { Calculator, PenTool, Map, Box, ArrowRight } from "lucide-react";
+import { ACCESSIBILITY_STYLES } from "../utils/cardStyles";
 
 const Choose = () => {
   const navigate = useNavigate();
@@ -43,6 +44,17 @@ const Choose = () => {
     },
   ];
 
+  const handleFeatureClick = (route: string) => {
+    navigate(route);
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent, route: string) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      navigate(route);
+    }
+  };
+
   return (
     <div className="min-h-[calc(100vh-64px)] py-16 px-4 bg-gray-50">
       <div className="max-w-6xl mx-auto">
@@ -59,12 +71,17 @@ const Choose = () => {
           {features.map((feature, index) => (
             <div
               key={index}
-              onClick={() => navigate(feature.route)}
-              className={`bg-white p-8 rounded-2xl shadow-sm border border-transparent transition-all hover:-translate-y-1 flex items-center gap-6 group cursor-pointer ${feature.hoverBorder} ${feature.hoverShadow} hover:shadow-lg animate-in zoom-in-95 duration-500`}
+              onClick={() => handleFeatureClick(feature.route)}
+              onKeyDown={(e) => handleKeyDown(e, feature.route)}
+              className={`bg-white p-8 rounded-2xl shadow-sm border border-transparent hover:-translate-y-1 flex items-center gap-6 group cursor-pointer ${feature.hoverBorder} ${feature.hoverShadow} hover:shadow-lg animate-in zoom-in-95 duration-500 transition-all duration-300 ${ACCESSIBILITY_STYLES.focusRing}`}
               style={{ animationDelay: `${index * 100}ms` }}
+              role="button"
+              tabIndex={0}
+              aria-label={`Navigate to ${feature.title}`}
             >
               <div
                 className={`p-5 rounded-xl ${feature.color} group-hover:scale-110 transition-transform duration-300 shrink-0`}
+                aria-hidden="true"
               >
                 <feature.icon className="w-8 h-8" />
               </div>
@@ -76,7 +93,7 @@ const Choose = () => {
                   {feature.description}
                 </p>
               </div>
-              <div className="ml-2 opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
+              <div className="ml-2 opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300" aria-hidden="true">
                 <ArrowRight className="w-6 h-6 text-gray-400" />
               </div>
             </div>

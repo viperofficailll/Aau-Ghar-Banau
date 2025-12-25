@@ -1,5 +1,6 @@
 import axios from "axios";
 import { toast } from "react-toastify";
+import ErrorHandler from "../utils/errorHandler";
 import type {
   ApiResponse,
   AuthResponse,
@@ -44,15 +45,20 @@ apiClient.interceptors.response.use(
     return response;
   },
   (error) => {
-    if (error?.response?.status === 401) {
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
-      localStorage.removeItem("isLoggedIn");
-      window.dispatchEvent(new Event("auth-change"));
+    // Handle authentication errors
+    if (ErrorHandler.isAuthError(error)) {
+      ErrorHandler.handleAuthError(error);
+      return Promise.reject(error);
     }
-    const errMessage =
-      error?.response?.data?.message || "Request failed. Please try again.";
-    toast.error(errMessage);
+
+    // Handle other errors with user-friendly messages
+    const apiError = ErrorHandler.handleApiError(error);
+    
+    // Don't show toast for validation errors (handled by forms)
+    if (!ErrorHandler.isValidationError(error)) {
+      toast.error(apiError.message);
+    }
+    
     return Promise.reject(error);
   }
 );
@@ -321,6 +327,33 @@ export const addProperty = async (formData: FormData): Promise<Property> => {
     }
   );
   return response.data.data.property;
+};
+
+export const getPropertyById = async (id: string): Promise<Property> => {
+  const response = await apiClient.get<ApiResponse<{ property: Property }>>(
+    `/property/${id}`
+  );
+  return response.data.data.property;
+};
+
+export const updateProperty = async (
+  id: string, 
+  formData: FormData
+): Promise<Property> => {
+  const response = await apiClient.put<ApiResponse<{ property: Property }>>(
+    `/property/${id}`,
+    formData,
+    {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    }
+  );
+  return response.data.data.property;
+};
+
+export const deleteProperty = async (id: string): Promise<void> => {
+  await apiClient.delete(`/property/${id}`);
 };
 
 // Get user profile from API

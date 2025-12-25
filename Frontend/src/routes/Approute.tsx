@@ -2,6 +2,8 @@ import { Route, Routes, useLocation } from "react-router-dom";
 import Choose from "../pages/Choose";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import NavigationLoader from "../components/NavigationLoader";
+import ErrorBoundary from "../components/ErrorBoundary";
 import Index from "../pages/Index";
 import Profile from "../pages/Profile";
 import CostEstimationForm from "../pages/CostEstimation/CostEstimationForm";
@@ -12,6 +14,8 @@ import Dalali from "../pages/Dalali/Dalali";
 import ThreeDHomeResult from "../pages/ThreeDhome/ThreeDhomeResult";
 import Auth from "../pages/Auth/Auth";
 import ThreeDHomeForm from "../pages/ThreeDhome/ThreeDHomeForm";
+import PropertyDetailsPage from "../pages/PropertyDetails/PropertyDetailsPage";
+import MyListingsView from "../pages/MyListings/MyListingsView";
 
 const Approute = () => {
   const location = useLocation();
@@ -19,49 +23,54 @@ const Approute = () => {
   const isHome = location.pathname === "/";
 
   return (
-    <div className="min-h-screen bg-gray-50 font-sans flex flex-col">
-      {!isDalali && <Header />}
+    <ErrorBoundary>
+      <div className="min-h-screen bg-gray-50 font-sans flex flex-col">
+        <NavigationLoader />
+        {!isDalali && <Header />}
 
-      <main className={`grow w-full ${isHome || isDalali ? "" : "pt-28"}`}>
-        <Routes>
-          <Route element={<Index />} path="/" />
-          <Route element={<Choose />} path="/choose" />
-          <Route element={<Profile></Profile>} path="/profile"></Route>
+        <main className={`flex-grow w-full ${isHome || isDalali ? "" : "pt-28"}`}>
+          <Routes>
+            <Route element={<Index />} path="/" />
+            <Route element={<Choose />} path="/choose" />
+            <Route element={<Profile></Profile>} path="/profile"></Route>
 
-          <Route
-            element={<CostEstimationForm></CostEstimationForm>}
-            path="/cost-estimation"
-          />
-          <Route
-            element={<CostEstimationResult></CostEstimationResult>}
-            path="/cost-estimationresult"
-          />
-          <Route
-            element={<BlueprintForm></BlueprintForm>}
-            path="/blueprint"
-          ></Route>
-          <Route
-            element={<BlueprintResult></BlueprintResult>}
-            path="/blueprintresult"
-          ></Route>
-          <Route element={<Dalali />} path="/dalali" />
-          <Route
-            element={<ThreeDHomeForm></ThreeDHomeForm>}
-            path="/3d-home"
-          ></Route>
-          <Route
-            element={<ThreeDHomeResult></ThreeDHomeResult>}
-            path="/3d-homeresult"
-          ></Route>
+            <Route
+              element={<CostEstimationForm></CostEstimationForm>}
+              path="/cost-estimation"
+            />
+            <Route
+              element={<CostEstimationResult></CostEstimationResult>}
+              path="/cost-estimationresult"
+            />
+            <Route
+              element={<BlueprintForm></BlueprintForm>}
+              path="/blueprint"
+            ></Route>
+            <Route
+              element={<BlueprintResult></BlueprintResult>}
+              path="/blueprintresult"
+            ></Route>
+            <Route element={<Dalali />} path="/dalali" />
+            <Route element={<PropertyDetailsPage />} path="/property/:id" />
+            <Route element={<MyListingsView />} path="/my-listings" />
+            <Route
+              element={<ThreeDHomeForm></ThreeDHomeForm>}
+              path="/3d-home"
+            ></Route>
+            <Route
+              element={<ThreeDHomeResult></ThreeDHomeResult>}
+              path="/3d-homeresult"
+            ></Route>
 
-          <Route element={<Auth />} path="/login" />
+            <Route element={<Auth />} path="/login" />
 
-          <Route element={<Profile></Profile>} path="/profile"></Route>
-        </Routes>
-      </main>
+            <Route element={<Profile></Profile>} path="/profile"></Route>
+          </Routes>
+        </main>
 
-      {!isDalali && <Footer />}
-    </div>
+        {!isDalali && <Footer />}
+      </div>
+    </ErrorBoundary>
   );
 };
 

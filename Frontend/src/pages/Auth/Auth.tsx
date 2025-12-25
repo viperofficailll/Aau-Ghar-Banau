@@ -5,6 +5,13 @@ import { useForm } from "react-hook-form";
 import { Home, ArrowLeft, Loader2, AlertCircle } from "lucide-react";
 import type { LoginCredentials, RegisterRequest } from "../../types";
 import { loginUser, registerUser } from "../../services/apiService";
+import { 
+  LAYOUT_STYLES, 
+  TYPOGRAPHY_STYLES, 
+  BUTTON_STYLES, 
+  FORM_STYLES,
+  ALERT_STYLES 
+} from "../../utils/cardStyles";
 
 type LoginFormData = {
   email: string;
@@ -62,7 +69,7 @@ const Auth = () => {
     onSuccess: () => {
       localStorage.setItem("isLoggedIn", "true");
       window.dispatchEvent(new Event("auth-change"));
-      navigate("/");
+      navigate("/choose");
     },
   });
 
@@ -119,11 +126,11 @@ const Auth = () => {
     : handleRegisterSubmit(onRegisterSubmit);
 
   return (
-    <div className="flex flex-col items-center justify-center py-16 px-4">
+    <div className={`${LAYOUT_STYLES.pageContainer} flex flex-col items-center justify-center`}>
       <div className="w-full max-w-md mb-6 flex justify-between items-center">
         <Link
           to="/"
-          className="flex items-center text-gray-600 hover:text-blue-600 transition-colors text-sm font-medium bg-white px-4 py-2 rounded-full shadow-sm border border-gray-100"
+          className={BUTTON_STYLES.back}
         >
           <ArrowLeft className="w-4 h-4 mr-2" /> गृहपृष्ठ (Home)
         </Link>
@@ -135,17 +142,17 @@ const Auth = () => {
             <Home className="w-10 h-10 text-blue-600" />
           </div>
         </div>
-        <h1 className="text-3xl font-bold text-gray-800">आउ घर बनाउ</h1>
-        <p className="text-gray-500 mt-2">तपाईंको निर्माण साथी</p>
+        <h1 className={TYPOGRAPHY_STYLES.pageTitle}>आउ घर बनाउ</h1>
+        <p className={`${TYPOGRAPHY_STYLES.pageSubtitle} mt-2`}>तपाईंको निर्माण साथी</p>
       </div>
 
-      <div className="bg-white p-8 rounded-2xl shadow-xl border border-gray-100 w-full max-w-md">
+      <div className={`${FORM_STYLES.container} w-full max-w-md shadow-xl`}>
         <h2 className="text-2xl font-bold mb-6 text-center text-gray-800 border-b pb-4">
           {isLogin ? "लग-इन (Login)" : "दर्ता गर्नुहोस् (Register)"}
         </h2>
 
         {error && (
-          <div className="mb-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg flex items-center">
+          <div className={ALERT_STYLES.error}>
             <AlertCircle className="w-4 h-4 mr-2" />
             {isLogin
               ? "लग-इन असफल भयो। विवरण जाँच गर्नुहोस्।"
@@ -157,7 +164,7 @@ const Auth = () => {
           {/* Username field - only for registration */}
           {!isLogin && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className={TYPOGRAPHY_STYLES.formLabel}>
                 प्रयोगकर्ता नाम
               </label>
               <input
@@ -169,13 +176,11 @@ const Auth = () => {
                     message: "प्रयोगकर्ता नाम कम्तिमा ५ अक्षर हुनुपर्छ",
                   },
                 })}
-                className={`w-full p-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-gray-900 bg-white ${
-                  registerErrors.username ? "border-red-500" : "border-gray-200"
-                }`}
+                className={registerErrors.username ? FORM_STYLES.inputError : FORM_STYLES.input}
                 placeholder="ramsharma123"
               />
               {registerErrors.username && (
-                <p className="text-red-500 text-xs mt-1">
+                <p className={TYPOGRAPHY_STYLES.errorText}>
                   {registerErrors.username.message}
                 </p>
               )}
@@ -184,7 +189,7 @@ const Auth = () => {
 
           {/* Email field */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className={TYPOGRAPHY_STYLES.formLabel}>
               इमेल (Email)
             </label>
             <input
@@ -204,15 +209,15 @@ const Auth = () => {
                       message: "वैध इमेल ठेगाना प्रविष्ट गर्नुहोस्",
                     },
                   }))}
-              className={`w-full p-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-gray-900 bg-white ${
+              className={
                 (isLogin ? loginErrors.email : registerErrors.email)
-                  ? "border-red-500"
-                  : "border-gray-200"
-              }`}
+                  ? FORM_STYLES.inputError
+                  : FORM_STYLES.input
+              }
               placeholder="example@email.com"
             />
             {(isLogin ? loginErrors.email : registerErrors.email) && (
-              <p className="text-red-500 text-xs mt-1">
+              <p className={TYPOGRAPHY_STYLES.errorText}>
                 {(isLogin ? loginErrors.email : registerErrors.email)?.message}
               </p>
             )}
@@ -221,7 +226,7 @@ const Auth = () => {
           {/* Phone field - only for registration */}
           {!isLogin && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className={TYPOGRAPHY_STYLES.formLabel}>
                 फोन नम्बर
               </label>
               <input
@@ -233,15 +238,11 @@ const Auth = () => {
                     message: "फोन नम्बर ठीक १० अंक हुनुपर्छ",
                   },
                 })}
-                className={`w-full p-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-gray-900 bg-white ${
-                  registerErrors.phoneNumber
-                    ? "border-red-500"
-                    : "border-gray-200"
-                }`}
+                className={registerErrors.phoneNumber ? FORM_STYLES.inputError : FORM_STYLES.input}
                 placeholder="9800000000"
               />
               {registerErrors.phoneNumber && (
-                <p className="text-red-500 text-xs mt-1">
+                <p className={TYPOGRAPHY_STYLES.errorText}>
                   {registerErrors.phoneNumber.message}
                 </p>
               )}
@@ -251,7 +252,7 @@ const Auth = () => {
           {/* Profile image field - only for registration */}
           {!isLogin && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className={TYPOGRAPHY_STYLES.formLabel}>
                 प्रोफाइल फोटो
               </label>
               <input
@@ -260,12 +261,10 @@ const Auth = () => {
                 {...registerRegister("image", {
                   required: "प्रोफाइल फोटो आवश्यक छ",
                 })}
-                className={`w-full p-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-gray-900 bg-white ${
-                  registerErrors.image ? "border-red-500" : "border-gray-200"
-                }`}
+                className={registerErrors.image ? FORM_STYLES.inputError : FORM_STYLES.input}
               />
               {registerErrors.image && (
-                <p className="text-red-500 text-xs mt-1">
+                <p className={TYPOGRAPHY_STYLES.errorText}>
                   {registerErrors.image.message}
                 </p>
               )}
@@ -274,7 +273,7 @@ const Auth = () => {
 
           {/* Password field */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className={TYPOGRAPHY_STYLES.formLabel}>
               पासवर्ड (Password)
             </label>
             <input
@@ -294,15 +293,15 @@ const Auth = () => {
                       message: "पासवर्ड कम्तिमा ८ अक्षर हुनुपर्छ",
                     },
                   }))}
-              className={`w-full p-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-gray-900 bg-white ${
+              className={
                 (isLogin ? loginErrors.password : registerErrors.password)
-                  ? "border-red-500"
-                  : "border-gray-200"
-              }`}
+                  ? FORM_STYLES.inputError
+                  : FORM_STYLES.input
+              }
               placeholder="••••••••"
             />
             {(isLogin ? loginErrors.password : registerErrors.password) && (
-              <p className="text-red-500 text-xs mt-1">
+              <p className={TYPOGRAPHY_STYLES.errorText}>
                 {
                   (isLogin ? loginErrors.password : registerErrors.password)
                     ?.message
@@ -314,7 +313,7 @@ const Auth = () => {
           {/* Confirm Password - only for registration */}
           {!isLogin && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className={TYPOGRAPHY_STYLES.formLabel}>
                 पासवर्ड पुष्टि गर्नुहोस्
               </label>
               <input
@@ -325,15 +324,11 @@ const Auth = () => {
                     value === getRegisterValues("password") ||
                     "पासवर्ड मेल खाएन",
                 })}
-                className={`w-full p-3 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-gray-900 bg-white ${
-                  registerErrors.confirmPassword
-                    ? "border-red-500"
-                    : "border-gray-200"
-                }`}
+                className={registerErrors.confirmPassword ? FORM_STYLES.inputError : FORM_STYLES.input}
                 placeholder="••••••••"
               />
               {registerErrors.confirmPassword && (
-                <p className="text-red-500 text-xs mt-1">
+                <p className={TYPOGRAPHY_STYLES.errorText}>
                   {registerErrors.confirmPassword.message}
                 </p>
               )}
@@ -343,7 +338,7 @@ const Auth = () => {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-colors font-bold shadow-lg shadow-blue-500/30 mt-2 flex justify-center items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+            className={`${BUTTON_STYLES.submit} shadow-lg shadow-blue-500/30 mt-2 disabled:opacity-70 disabled:cursor-not-allowed`}
           >
             {isLoading ? (
               <>
@@ -362,7 +357,7 @@ const Auth = () => {
           {isLogin ? "खाता छैन? " : "पहिले नै खाता छ? "}
           <button
             onClick={handleToggleMode}
-            className="text-blue-600 font-bold hover:underline ml-1"
+            className={`${TYPOGRAPHY_STYLES.link} font-bold hover:underline ml-1`}
           >
             {isLogin ? "दर्ता गर्नुहोस्" : "लग-इन गर्नुहोस्"}
           </button>
