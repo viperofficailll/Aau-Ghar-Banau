@@ -5,7 +5,9 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": " tsc -b && node --env-file=config.env dist/server.js"
+    "dev": " tsc -b && node --env-file=config.env dist/server.js",
+    "build": "tsc -b",
+    "start": "node --env-file=config.env dist/server.js"
   },
   "keywords": [],
   "author": "",

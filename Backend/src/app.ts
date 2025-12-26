@@ -27,7 +27,7 @@ app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use(cookieparser());
 
 // Request timeout middleware
-app.use((req, res, next) => {
+app.use((req, _res, next) => {
   // Set timeout for all requests (30 seconds)
   req.setTimeout(30000, () => {
     const error = new Error("Request timeout");
@@ -38,7 +38,7 @@ app.use((req, res, next) => {
 });
 
 // Request ID middleware for tracking
-app.use((req, res, next) => {
+app.use((req, _res, next) => {
   (req as any).requestId = Math.random().toString(36).substring(2, 15);
   next();
 });

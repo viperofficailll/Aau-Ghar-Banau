@@ -3,13 +3,12 @@ import { User, type IUser } from "../Models/user.model.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
-import { httpStatusCodes } from "../utils/HttpCodes.js";
 import {
   uploadOnCloudinary,
   deleteFromCloudinary,
 } from "../utils/cloudinary.js";
 
-export const testhandler = (req: Request, res: Response) => {
+export const testhandler = (_req: Request, res: Response) => {
   res.json("working ");
 };
 
@@ -65,13 +64,10 @@ const isValidEmail = (email: string): boolean => {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 };
 
-/**
- * Edit user profile with comprehensive error handling
- * @route PUT /api/users/profile
- * @access Private
- */
+
+
 export const editProfile = asyncHandler(
-  async (req: Request, res: Response, next: NextFunction) => {
+  async (req: Request, res: Response, _next: NextFunction) => {
     try {
       // Check if user is authenticated
       if (!req.user?._id) {
@@ -361,7 +357,7 @@ export const editProfile = asyncHandler(
  * @access Private
  */
 export const getProfile = asyncHandler(
-  async (req: Request, res: Response, next: NextFunction) => {
+  async (req: Request, res: Response, _next: NextFunction) => {
     try {
       if (!req.user?._id) {
         throw ApiError.unauthorized("Authentication required to access profile");
@@ -398,7 +394,7 @@ export const getProfile = asyncHandler(
  * @access Private
  */
 export const deleteProfile = asyncHandler(
-  async (req: Request, res: Response, next: NextFunction) => {
+  async (req: Request, res: Response, _next: NextFunction) => {
     try {
       if (!req.user?._id) {
         throw ApiError.unauthorized("Authentication required to delete account");

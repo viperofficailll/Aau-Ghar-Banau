@@ -90,7 +90,7 @@ apiClient.interceptors.response.use(
     }
 
     // Handle other errors with user-friendly messages
-    const apiError = ErrorHandler.handleApiError(error);
+    ErrorHandler.handleApiError(error);
     
     // Don't show toast for validation errors (handled by forms)
     if (!ErrorHandler.isValidationError(error)) {

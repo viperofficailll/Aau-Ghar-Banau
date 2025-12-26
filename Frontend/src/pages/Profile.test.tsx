@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { BrowserRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import Profile from './Profile'
@@ -51,7 +51,9 @@ describe('Profile Page Back Button Tests', () => {
     it('should render back button with correct Nepali text', async () => {
       // Mock successful API response
       const mockUserResponse = {
+        statusCode: 200,
         success: true,
+        message: 'Profile retrieved successfully',
         data: {
           user: {
             _id: 'user-123',
@@ -80,7 +82,9 @@ describe('Profile Page Back Button Tests', () => {
     it('should render back button with ArrowLeft icon', async () => {
       // Mock successful API response
       const mockUserResponse = {
+        statusCode: 200,
         success: true,
+        message: 'Profile retrieved successfully',
         data: {
           user: {
             _id: 'user-123',
@@ -111,7 +115,9 @@ describe('Profile Page Back Button Tests', () => {
     it('should navigate to /choose when back button is clicked', async () => {
       // Mock successful API response
       const mockUserResponse = {
+        statusCode: 200,
         success: true,
+        message: 'Profile retrieved successfully',
         data: {
           user: {
             _id: 'user-123',
@@ -140,7 +146,9 @@ describe('Profile Page Back Button Tests', () => {
     it('should use correct styling classes from BUTTON_STYLES.back', async () => {
       // Mock successful API response
       const mockUserResponse = {
+        statusCode: 200,
         success: true,
+        message: 'Profile retrieved successfully',
         data: {
           user: {
             _id: 'user-123',
@@ -182,7 +190,9 @@ describe('Profile Page Back Button Tests', () => {
     it('should have proper accessibility attributes', async () => {
       // Mock successful API response
       const mockUserResponse = {
+        statusCode: 200,
         success: true,
+        message: 'Profile retrieved successfully',
         data: {
           user: {
             _id: 'user-123',

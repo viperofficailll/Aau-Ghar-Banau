@@ -5,7 +5,7 @@ import { User } from "../Models/user.model.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 
 export const verifyJWT = asyncHandler(
-  async (req: Request, res: Response, next: NextFunction) => {
+  async (req: Request, _res: Response, next: NextFunction) => {
     try {
       // 1. Get token from cookies or Authorization header
       const token =

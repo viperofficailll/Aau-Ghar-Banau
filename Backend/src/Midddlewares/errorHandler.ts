@@ -9,7 +9,7 @@ export const errorHandler = (
   err: Error | ApiError,
   req: Request,
   res: Response,
-  next: NextFunction
+  _next: NextFunction
 ) => {
   let statusCode: number = httpStatusCodes.INTERNAL_SERVER_ERROR;
   let message = "Something went wrong";
@@ -126,7 +126,7 @@ export const errorHandler = (
 /**
  * Middleware to handle 404 errors for undefined routes
  */
-export const notFoundHandler = (req: Request, res: Response, next: NextFunction) => {
+export const notFoundHandler = (req: Request, _res: Response, next: NextFunction) => {
   const error = new ApiError(
     httpStatusCodes.NOT_FOUND,
     `Route ${req.originalUrl} not found`
