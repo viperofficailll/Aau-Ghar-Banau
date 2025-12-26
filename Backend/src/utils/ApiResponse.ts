@@ -1,4 +1,4 @@
-import { httpStatusCodes} from "./HttpCodes.js";
+import { httpStatusCodes } from "./HttpCodes.js";
 
 export class ApiResponse<T = any> {
   statusCode: number;
@@ -18,15 +18,24 @@ export class ApiResponse<T = any> {
     return new ApiResponse(httpStatusCodes.OK, data, message);
   }
 
-  static created<T>(data: T, message: string = "Created successfully"): ApiResponse<T> {
+  static created<T>(
+    data: T,
+    message: string = "Created successfully"
+  ): ApiResponse<T> {
     return new ApiResponse(httpStatusCodes.CREATED, data, message);
   }
 
-  static badRequest<T>(data: T, message: string = "Bad request"): ApiResponse<T> {
+  static badRequest<T>(
+    data: T,
+    message: string = "Bad request"
+  ): ApiResponse<T> {
     return new ApiResponse(httpStatusCodes.BAD_REQUEST, data, message);
   }
 
-  static unauthorized<T>(data: T, message: string = "Unauthorized"): ApiResponse<T> {
+  static unauthorized<T>(
+    data: T,
+    message: string = "Unauthorized"
+  ): ApiResponse<T> {
     return new ApiResponse(httpStatusCodes.UNAUTHORIZED, data, message);
   }
 
@@ -38,8 +47,15 @@ export class ApiResponse<T = any> {
     return new ApiResponse(httpStatusCodes.CONFLICT, data, message);
   }
 
-  static serverError<T>(data: T, message: string = "Internal server error"): ApiResponse<T> {
-    return new ApiResponse(httpStatusCodes.INTERNAL_SERVER_ERROR, data, message);
+  static serverError<T>(
+    data: T,
+    message: string = "Internal server error"
+  ): ApiResponse<T> {
+    return new ApiResponse(
+      httpStatusCodes.INTERNAL_SERVER_ERROR,
+      data,
+      message
+    );
   }
 
   // Method to send response
