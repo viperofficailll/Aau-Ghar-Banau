@@ -16,6 +16,7 @@ import Auth from "../pages/Auth/Auth";
 import ThreeDHomeForm from "../pages/ThreeDhome/ThreeDHomeForm";
 import PropertyDetailsPage from "../pages/PropertyDetails/PropertyDetailsPage";
 import MyListingsView from "../pages/MyListings/MyListingsView";
+import { EditProfile } from "../pages/Editprofile";
 
 const Approute = () => {
   const location = useLocation();
@@ -32,7 +33,19 @@ const Approute = () => {
           <Routes>
             <Route element={<Index />} path="/" />
             <Route element={<Choose />} path="/choose" />
+
+
+///profile 
+
+
             <Route element={<Profile></Profile>} path="/profile"></Route>
+            <Route element={<EditProfile></EditProfile>} path="/profile/edit"></Route>
+
+
+
+
+///cost estimation 
+
 
             <Route
               element={<CostEstimationForm></CostEstimationForm>}
@@ -42,6 +55,12 @@ const Approute = () => {
               element={<CostEstimationResult></CostEstimationResult>}
               path="/cost-estimationresult"
             />
+
+
+
+            ///blueprint
+
+
             <Route
               element={<BlueprintForm></BlueprintForm>}
               path="/blueprint"
@@ -50,9 +69,21 @@ const Approute = () => {
               element={<BlueprintResult></BlueprintResult>}
               path="/blueprintresult"
             ></Route>
+
+
+            ///dalali 
+
+
+
             <Route element={<Dalali />} path="/dalali" />
             <Route element={<PropertyDetailsPage />} path="/property/:id" />
             <Route element={<MyListingsView />} path="/my-listings" />
+
+
+
+
+
+            ///3dhome
             <Route
               element={<ThreeDHomeForm></ThreeDHomeForm>}
               path="/3d-home"
@@ -62,9 +93,10 @@ const Approute = () => {
               path="/3d-homeresult"
             ></Route>
 
+
+
             <Route element={<Auth />} path="/login" />
 
-            <Route element={<Profile></Profile>} path="/profile"></Route>
           </Routes>
         </main>
 

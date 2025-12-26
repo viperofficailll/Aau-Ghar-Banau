@@ -1,7 +1,22 @@
 // models/user.model.ts
-import mongoose from "mongoose";
+import mongoose, { Document } from "mongoose";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+
+// Interface for User document
+export interface IUser extends Document {
+  username: string;
+  email: string;
+  phoneNumber: string;
+  image: string;
+  password: string;
+  refreshToken?: string;
+  createdAt: Date;
+  updatedAt: Date;
+  comparePassword(candidatePassword: string): Promise<boolean>;
+  generateAccessToken(): string;
+  generateRefreshToken(): string;
+}
 
 const userSchema = new mongoose.Schema(
   {
@@ -83,4 +98,4 @@ userSchema.methods.generateRefreshToken = function () {
   });
 };
 
-export const User = mongoose.model("User", userSchema);
+export const User = mongoose.model<IUser>("User", userSchema);

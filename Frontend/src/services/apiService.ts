@@ -26,15 +26,24 @@ const apiClient = axios.create({
 });
 
 // Interceptor to add token to requests
-apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem("token");
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+apiClient.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem("token");
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    
+    // Add timeout to all requests
+    config.timeout = 30000; // 30 seconds
+    
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
   }
-  return config;
-});
+);
 
-// Interceptor to show backend messages and clear invalid auth
+// Interceptor to show backend messages and handle errors with retry logic
 apiClient.interceptors.response.use(
   (response) => {
     const method = response.config?.method?.toLowerCase();
@@ -44,11 +53,40 @@ apiClient.interceptors.response.use(
     }
     return response;
   },
-  (error) => {
+  async (error) => {
+    const originalRequest = error.config;
+    
     // Handle authentication errors
     if (ErrorHandler.isAuthError(error)) {
       ErrorHandler.handleAuthError(error);
       return Promise.reject(error);
+    }
+
+    // Handle network connection errors
+    if (ErrorHandler.isNetworkError(error)) {
+      // Check if we're online
+      if (!navigator.onLine) {
+        ErrorHandler.handleConnectionError();
+        return Promise.reject(error);
+      }
+    }
+
+    // Retry logic for retryable errors
+    if (ErrorHandler.isRetryableError(error) && !originalRequest._retry) {
+      originalRequest._retry = true;
+      originalRequest._retryCount = (originalRequest._retryCount || 0) + 1;
+      
+      if (originalRequest._retryCount <= 3) {
+        const delay = ErrorHandler.getRetryDelay(originalRequest._retryCount - 1);
+        
+        // Show retry notification
+        toast.info(`Request failed. Retrying in ${Math.ceil(delay / 1000)} seconds...`, {
+          autoClose: delay,
+        });
+        
+        await new Promise(resolve => setTimeout(resolve, delay));
+        return apiClient(originalRequest);
+      }
     }
 
     // Handle other errors with user-friendly messages
@@ -56,7 +94,15 @@ apiClient.interceptors.response.use(
     
     // Don't show toast for validation errors (handled by forms)
     if (!ErrorHandler.isValidationError(error)) {
-      toast.error(apiError.message);
+      // Show retryable toast for retryable errors
+      if (ErrorHandler.isRetryableError(error)) {
+        ErrorHandler.createRetryableToast(error, () => {
+          toast.dismiss();
+          window.location.reload();
+        });
+      } else {
+        ErrorHandler.showErrorToast(error);
+      }
     }
     
     return Promise.reject(error);
@@ -362,4 +408,46 @@ export const getProfile = async (): Promise<ApiResponse<ProfileResponse>> => {
     "/user/getprofile"
   );
   return response.data;
+};
+
+// Update user profile with enhanced error handling
+export const updateProfile = async (formData: FormData): Promise<ApiResponse<ProfileResponse>> => {
+  try {
+    const response = await ErrorHandler.withRetry(
+      async () => {
+        return await apiClient.put<ApiResponse<ProfileResponse>>(
+          "/user/edit-profile",
+          formData,
+          {
+            headers: {
+              "Content-Type": "multipart/form-data",
+            },
+            timeout: 60000, // 60 seconds for file uploads
+          }
+        );
+      },
+      2, // Max 2 retries for profile updates
+      (error, attempt) => {
+        console.warn(`Profile update attempt ${attempt} failed:`, error.message);
+      }
+    );
+    
+    return response.data;
+  } catch (error: any) {
+    // Handle specific upload errors
+    if (error.code === 'ECONNABORTED') {
+      throw new Error('Upload timed out. Please try again with a smaller image.');
+    }
+    
+    if (error.response?.status === 413) {
+      throw new Error('File too large. Please use a smaller image.');
+    }
+    
+    if (error.response?.status === 507) {
+      throw new Error('Storage space full. Please try again later.');
+    }
+    
+    // Re-throw the original error for other cases
+    throw error;
+  }
 };

@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
 import cookieparser from "cookie-parser";
-import { errorHandler } from "./Midddlewares/errorHandler.js";
+import { errorHandler, notFoundHandler } from "./Midddlewares/errorHandler.js";
 import { AuthRouter } from "./Routes/auth.routes.js";
 import { userRouter } from "./Routes/user.routes.js";
 import { propertyRouter } from "./Routes/property.routes.js";
@@ -22,19 +22,35 @@ app.use(
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   })
 );
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "10mb" }));
+app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use(cookieparser());
-app.use(
-  cors({
-    origin: allowedOrigins,
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  })
-);
 
+// Request timeout middleware
+app.use((req, res, next) => {
+  // Set timeout for all requests (30 seconds)
+  req.setTimeout(30000, () => {
+    const error = new Error("Request timeout");
+    (error as any).code = "ETIMEDOUT";
+    next(error);
+  });
+  next();
+});
+
+// Request ID middleware for tracking
+app.use((req, res, next) => {
+  (req as any).requestId = Math.random().toString(36).substring(2, 15);
+  next();
+});
+
+// Routes
 app.use("/api/v1/gharbanau/auth", AuthRouter);
 app.use("/api/v1/gharbanau/user", userRouter);
 app.use("/api/v1/gharbanau/property", propertyRouter);
 app.use("/api/v1/gharbanau/cost-estimation", costEstimator);
+
+// Handle 404 errors for undefined routes
+app.use(notFoundHandler);
+
+// Global error handler (must be last)
 app.use(errorHandler);
