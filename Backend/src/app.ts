@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import cookieparser from "cookie-parser";
+import passport from "./config/passport.js";
 import { errorHandler, notFoundHandler } from "./Midddlewares/errorHandler.js";
 import { AuthRouter } from "./Routes/auth.routes.js";
 import { userRouter } from "./Routes/user.routes.js";
@@ -25,6 +26,9 @@ app.use(
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use(cookieparser());
+
+// Initialize Passport
+app.use(passport.initialize());
 
 // Request timeout middleware
 app.use((req, _res, next) => {

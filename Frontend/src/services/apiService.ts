@@ -13,7 +13,6 @@ import type {
   User,
 } from "../types";
 
-// Use environment override when available, fallback to local dev server
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "http://localhost:4000/api/v1/gharbanau";
 
@@ -25,7 +24,6 @@ const apiClient = axios.create({
   },
 });
 
-// Interceptor to add token to requests
 apiClient.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("token");
@@ -33,8 +31,7 @@ apiClient.interceptors.request.use(
       config.headers.Authorization = `Bearer ${token}`;
     }
     
-    // Add timeout to all requests
-    config.timeout = 30000; // 30 seconds
+    config.timeout = 30000; 
     
     return config;
   },
@@ -43,7 +40,6 @@ apiClient.interceptors.request.use(
   }
 );
 
-// Interceptor to show backend messages and handle errors with retry logic
 apiClient.interceptors.response.use(
   (response) => {
     const method = response.config?.method?.toLowerCase();
@@ -56,22 +52,18 @@ apiClient.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
     
-    // Handle authentication errors
     if (ErrorHandler.isAuthError(error)) {
       ErrorHandler.handleAuthError(error);
       return Promise.reject(error);
     }
 
-    // Handle network connection errors
     if (ErrorHandler.isNetworkError(error)) {
-      // Check if we're online
       if (!navigator.onLine) {
         ErrorHandler.handleConnectionError();
         return Promise.reject(error);
       }
     }
 
-    // Retry logic for retryable errors
     if (ErrorHandler.isRetryableError(error) && !originalRequest._retry) {
       originalRequest._retry = true;
       originalRequest._retryCount = (originalRequest._retryCount || 0) + 1;
@@ -79,7 +71,6 @@ apiClient.interceptors.response.use(
       if (originalRequest._retryCount <= 3) {
         const delay = ErrorHandler.getRetryDelay(originalRequest._retryCount - 1);
         
-        // Show retry notification
         toast.info(`Request failed. Retrying in ${Math.ceil(delay / 1000)} seconds...`, {
           autoClose: delay,
         });
@@ -89,12 +80,9 @@ apiClient.interceptors.response.use(
       }
     }
 
-    // Handle other errors with user-friendly messages
     ErrorHandler.handleApiError(error);
     
-    // Don't show toast for validation errors (handled by forms)
     if (!ErrorHandler.isValidationError(error)) {
-      // Show retryable toast for retryable errors
       if (ErrorHandler.isRetryableError(error)) {
         ErrorHandler.createRetryableToast(error, () => {
           toast.dismiss();
@@ -120,7 +108,6 @@ export interface HouseConfig {
   windowCount: number;
 }
 
-// --- Authentication APIs ---
 
 export const loginUser = async (
   credentials: LoginCredentials
@@ -175,23 +162,22 @@ export const logoutUser = async (): Promise<void> => {
   } finally {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
-    localStorage.removeItem("isLoggedIn"); // Legacy support
+    localStorage.removeItem("isLoggedIn"); 
   }
 };
+
 
 // --- Cost Estimation API ---
 export const getCostEstimation = async (
   params: CostEstimationParams
 ): Promise<string> => {
-  // FORCE MOCK DATA FOR TESTING
-  // This bypasses the backend completely to ensure a result is always returned.
-
+ 
+  
   const area = Number(params.area) || 1000;
   const floors = Number(params.floors) || 2;
   const quality = params.quality || "Standard";
   const location = params.location || "Kathmandu";
 
-  // Simulate Calculation Logic
   const rates: Record<string, number> = {
     Budget: 2800,
     Standard: 3800,
@@ -256,6 +242,7 @@ export const getCostEstimation = async (
 `;
 };
 
+
 // --- Blueprint API ---
 type BlueprintRequest = {
   size?: string;
@@ -264,12 +251,9 @@ type BlueprintRequest = {
 };
 
 export const getBlueprint = async (data: BlueprintRequest): Promise<string> => {
-  // FORCE MOCK DATA FOR TESTING
 
-  // Simulate network delay
   await new Promise((resolve) => setTimeout(resolve, 2000));
 
-  // Encode parameters safely for the URL
   const sizeText = encodeURIComponent(data.size || "Standard Plot");
   const dirText = encodeURIComponent(data.direction || "North");
   const reqText = encodeURIComponent(
@@ -278,18 +262,14 @@ export const getBlueprint = async (data: BlueprintRequest): Promise<string> => {
       : "Custom Design"
   );
 
-  // Return a dynamic placeholder image URL using %0A for newlines in the query param
   return `https://placehold.co/1024x768/f0f9ff/1e40af.png?text=Blueprint+Design%0ASize:+${sizeText}%0AFacing:+${dirText}%0A${reqText}`;
 };
 
-// --- 3D Home Configuration API ---
 export const get3DHouseConfig = async (
   promptText: string,
   style: string
 ): Promise<HouseConfig> => {
-  // FORCE MOCK DATA FOR TESTING
 
-  // Simulate AI generation time
   await new Promise((resolve) => setTimeout(resolve, 2500));
 
   const pLower = promptText.toLowerCase();
@@ -298,7 +278,6 @@ export const get3DHouseConfig = async (
   const isModern = style === "Modern" || style === "Minimalist";
   const isCottage = style === "Cottage";
 
-  // Temple Configuration
   if (isTemple) {
     return {
       floors: 3,
@@ -353,6 +332,9 @@ export const get3DHouseConfig = async (
   };
 };
 
+
+
+
 // --- Dalali (Real Estate) API ---
 
 export const getProperties = async (): Promise<Property[]> => {
@@ -402,7 +384,6 @@ export const deleteProperty = async (id: string): Promise<void> => {
   await apiClient.delete(`/property/${id}`);
 };
 
-// Get user profile from API
 export const getProfile = async (): Promise<ApiResponse<ProfileResponse>> => {
   const response = await apiClient.get<ApiResponse<ProfileResponse>>(
     "/user/getprofile"
@@ -410,7 +391,6 @@ export const getProfile = async (): Promise<ApiResponse<ProfileResponse>> => {
   return response.data;
 };
 
-// Update user profile with enhanced error handling
 export const updateProfile = async (formData: FormData): Promise<ApiResponse<ProfileResponse>> => {
   try {
     const response = await ErrorHandler.withRetry(
@@ -422,11 +402,11 @@ export const updateProfile = async (formData: FormData): Promise<ApiResponse<Pro
             headers: {
               "Content-Type": "multipart/form-data",
             },
-            timeout: 60000, // 60 seconds for file uploads
+            timeout: 60000, 
           }
         );
       },
-      2, // Max 2 retries for profile updates
+      2, 
       (error, attempt) => {
         console.warn(`Profile update attempt ${attempt} failed:`, error.message);
       }
@@ -434,7 +414,6 @@ export const updateProfile = async (formData: FormData): Promise<ApiResponse<Pro
     
     return response.data;
   } catch (error: any) {
-    // Handle specific upload errors
     if (error.code === 'ECONNABORTED') {
       throw new Error('Upload timed out. Please try again with a smaller image.');
     }
@@ -447,7 +426,6 @@ export const updateProfile = async (formData: FormData): Promise<ApiResponse<Pro
       throw new Error('Storage space full. Please try again later.');
     }
     
-    // Re-throw the original error for other cases
     throw error;
   }
 };

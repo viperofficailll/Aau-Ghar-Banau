@@ -31,6 +31,12 @@ const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
   const navigate = useNavigate();
 
+
+  //for google login 
+  const handleGoogleLogin = () => {
+    // Redirect to backend Google OAuth endpoint
+    window.location.href = "http://localhost:4000/api/v1/gharbanau/auth/google";
+  };
   // Separate forms for login and register
   const loginForm = useForm<LoginFormData>({
     defaultValues: {
@@ -126,12 +132,11 @@ const Auth = () => {
     : handleRegisterSubmit(onRegisterSubmit);
 
   return (
-    <div className={`${LAYOUT_STYLES.pageContainer} flex flex-col items-center justify-center`}>
+    <div
+      className={`${LAYOUT_STYLES.pageContainer} flex flex-col items-center justify-center`}
+    >
       <div className="w-full max-w-md mb-6 flex justify-between items-center">
-        <Link
-          to="/"
-          className={BUTTON_STYLES.back}
-        >
+        <Link to="/" className={BUTTON_STYLES.back}>
           <ArrowLeft className="w-4 h-4 mr-2" /> गृहपृष्ठ (Home)
         </Link>
       </div>
@@ -143,7 +148,9 @@ const Auth = () => {
           </div>
         </div>
         <h1 className={TYPOGRAPHY_STYLES.pageTitle}>आउ घर बनाउ</h1>
-        <p className={`${TYPOGRAPHY_STYLES.pageSubtitle} mt-2`}>तपाईंको निर्माण साथी</p>
+        <p className={`${TYPOGRAPHY_STYLES.pageSubtitle} mt-2`}>
+          तपाईंको निर्माण साथी
+        </p>
       </div>
 
       <div className={`${FORM_STYLES.container} w-full max-w-md shadow-xl`}>
@@ -157,6 +164,47 @@ const Auth = () => {
             {isLogin
               ? "लग-इन असफल भयो। विवरण जाँच गर्नुहोस्।"
               : "दर्ता गर्न सकिएन। पुन: प्रयास गर्नुहोस्।"}
+          </div>
+        )}
+        {/* Google Login Button - Only show in login mode */}
+        {isLogin && (
+          <div className="mb-6">
+            <button
+              type="button"
+              onClick={handleGoogleLogin}
+              className="w-full flex items-center justify-center gap-3 px-4 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+            >
+              <svg className="w-5 h-5" viewBox="0 0 24 24">
+                <path
+                  fill="#4285F4"
+                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                />
+              </svg>
+              <span className="font-medium text-gray-700">
+                Google सँग लग-इन गर्नुहोस्
+              </span>
+            </button>
+
+            <div className="relative my-6">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-gray-300"></div>
+              </div>
+              <div className="relative flex justify-center text-sm">
+                <span className="px-2 bg-white text-gray-500">वा</span>
+              </div>
+            </div>
           </div>
         )}
 
@@ -176,7 +224,11 @@ const Auth = () => {
                     message: "प्रयोगकर्ता नाम कम्तिमा ५ अक्षर हुनुपर्छ",
                   },
                 })}
-                className={registerErrors.username ? FORM_STYLES.inputError : FORM_STYLES.input}
+                className={
+                  registerErrors.username
+                    ? FORM_STYLES.inputError
+                    : FORM_STYLES.input
+                }
                 placeholder="ramsharma123"
               />
               {registerErrors.username && (
@@ -189,9 +241,7 @@ const Auth = () => {
 
           {/* Email field */}
           <div>
-            <label className={TYPOGRAPHY_STYLES.formLabel}>
-              इमेल (Email)
-            </label>
+            <label className={TYPOGRAPHY_STYLES.formLabel}>इमेल (Email)</label>
             <input
               type="email"
               {...(isLogin
@@ -226,9 +276,7 @@ const Auth = () => {
           {/* Phone field - only for registration */}
           {!isLogin && (
             <div>
-              <label className={TYPOGRAPHY_STYLES.formLabel}>
-                फोन नम्बर
-              </label>
+              <label className={TYPOGRAPHY_STYLES.formLabel}>फोन नम्बर</label>
               <input
                 type="text"
                 {...registerRegister("phoneNumber", {
@@ -238,7 +286,11 @@ const Auth = () => {
                     message: "फोन नम्बर ठीक १० अंक हुनुपर्छ",
                   },
                 })}
-                className={registerErrors.phoneNumber ? FORM_STYLES.inputError : FORM_STYLES.input}
+                className={
+                  registerErrors.phoneNumber
+                    ? FORM_STYLES.inputError
+                    : FORM_STYLES.input
+                }
                 placeholder="9800000000"
               />
               {registerErrors.phoneNumber && (
@@ -261,7 +313,11 @@ const Auth = () => {
                 {...registerRegister("image", {
                   required: "प्रोफाइल फोटो आवश्यक छ",
                 })}
-                className={registerErrors.image ? FORM_STYLES.inputError : FORM_STYLES.input}
+                className={
+                  registerErrors.image
+                    ? FORM_STYLES.inputError
+                    : FORM_STYLES.input
+                }
               />
               {registerErrors.image && (
                 <p className={TYPOGRAPHY_STYLES.errorText}>
@@ -324,7 +380,11 @@ const Auth = () => {
                     value === getRegisterValues("password") ||
                     "पासवर्ड मेल खाएन",
                 })}
-                className={registerErrors.confirmPassword ? FORM_STYLES.inputError : FORM_STYLES.input}
+                className={
+                  registerErrors.confirmPassword
+                    ? FORM_STYLES.inputError
+                    : FORM_STYLES.input
+                }
                 placeholder="••••••••"
               />
               {registerErrors.confirmPassword && (

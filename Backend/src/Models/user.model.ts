@@ -9,6 +9,7 @@ export interface IUser extends Document {
   email: string;
   phoneNumber: string;
   image: string;
+    googleId?: string;
   password: string;
   refreshToken?: string;
   createdAt: Date;
@@ -53,6 +54,11 @@ const userSchema = new mongoose.Schema(
     image: {
       type: String,
       default: "https://via.placeholder.com/150",
+    },
+    googleId: {
+      type: String,
+      unique: true,
+      sparse: true, // Allows multiple null values
     },
     password: {
       type: String,

@@ -16,7 +16,7 @@ export const logoutUser = async (req: Request, res: Response) => {
   try {
     // Clear refresh token from database
     await User.findByIdAndUpdate(
-      req.user._id,
+      (req.user as any)._id,
       { $set: { refreshToken: undefined } },
       { new: true }
     );
@@ -70,14 +70,14 @@ export const editProfile = asyncHandler(
   async (req: Request, res: Response, _next: NextFunction) => {
     try {
       // Check if user is authenticated
-      if (!req.user?._id) {
+      if (!(req.user as any)?._id) {
         throw ApiError.unauthorized("Authentication required to edit profile");
       }
 
       // Find the user with error handling
       let userToEdit: IUser | null;
       try {
-        userToEdit = await User.findById(req.user._id);
+        userToEdit = await User.findById((req.user as any)._id);
       } catch (dbError) {
         console.error("Database error finding user:", dbError);
         throw ApiError.serviceUnavailable("Database temporarily unavailable. Please try again later.");
@@ -116,7 +116,7 @@ export const editProfile = asyncHandler(
             // Check if username is already taken
             const existingUser = await User.findOne({
               username: username.toLowerCase(),
-              _id: { $ne: req.user._id },
+              _id: { $ne: (req.user as any)._id },
             });
 
             if (existingUser) {
@@ -151,7 +151,7 @@ export const editProfile = asyncHandler(
             // Check if email is already taken
             const existingUser = await User.findOne({
               email: email.toLowerCase(),
-              _id: { $ne: req.user._id },
+              _id: { $ne: (req.user as any)._id },
             });
 
             if (existingUser) {
@@ -359,13 +359,13 @@ export const editProfile = asyncHandler(
 export const getProfile = asyncHandler(
   async (req: Request, res: Response, _next: NextFunction) => {
     try {
-      if (!req.user?._id) {
+      if (!(req.user as any)?._id) {
         throw ApiError.unauthorized("Authentication required to access profile");
       }
 
       let user: IUser | null;
       try {
-        user = await User.findById(req.user._id).select("-password -refreshToken");
+        user = await User.findById((req.user as any)._id).select("-password -refreshToken");
       } catch (dbError) {
         console.error("Database error fetching user profile:", dbError);
         throw ApiError.serviceUnavailable("Database temporarily unavailable. Please try again later.");
@@ -396,7 +396,7 @@ export const getProfile = asyncHandler(
 export const deleteProfile = asyncHandler(
   async (req: Request, res: Response, _next: NextFunction) => {
     try {
-      if (!req.user?._id) {
+      if (!(req.user as any)?._id) {
         throw ApiError.unauthorized("Authentication required to delete account");
       }
 
@@ -408,7 +408,7 @@ export const deleteProfile = asyncHandler(
 
       let user: IUser | null;
       try {
-        user = await User.findById(req.user._id);
+        user = await User.findById((req.user as any)._id);
       } catch (dbError) {
         console.error("Database error finding user for deletion:", dbError);
         throw ApiError.serviceUnavailable("Database temporarily unavailable. Please try again later.");
@@ -442,7 +442,7 @@ export const deleteProfile = asyncHandler(
 
       // Delete user
       try {
-        await User.findByIdAndDelete(req.user._id);
+        await User.findByIdAndDelete((req.user as any)._id);
       } catch (deleteError) {
         console.error("Database error deleting user:", deleteError);
         throw ApiError.serviceUnavailable("Unable to delete account. Please try again later.");

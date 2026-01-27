@@ -13,6 +13,7 @@ import BlueprintResult from "../pages/Blueprint/BlueprintResult";
 import Dalali from "../pages/Dalali/Dalali";
 import ThreeDHomeResult from "../pages/ThreeDhome/ThreeDhomeResult";
 import Auth from "../pages/Auth/Auth";
+import AuthCallback from "../components/AuthCallBack";
 import ThreeDHomeForm from "../pages/ThreeDhome/ThreeDHomeForm";
 import PropertyDetailsPage from "../pages/PropertyDetails/PropertyDetailsPage";
 import MyListingsView from "../pages/MyListings/MyListingsView";
@@ -29,7 +30,7 @@ const Approute = () => {
         <NavigationLoader />
         {!isDalali && <Header />}
 
-        <main className={`flex-grow w-full ${isHome || isDalali ? "" : "pt-28"}`}>
+        <main className={`grow w-full ${isHome || isDalali ? "" : "pt-28"}`}>
           <Routes>
             <Route element={<Index />} path="/" />
             <Route element={<Choose />} path="/choose" />
@@ -96,6 +97,8 @@ const Approute = () => {
 
 
             <Route element={<Auth />} path="/login" />
+            <Route element={<Auth />} path="/auth" />
+            <Route element={<AuthCallback />} path="/auth/callback" />
 
           </Routes>
         </main>

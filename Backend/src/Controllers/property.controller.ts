@@ -21,7 +21,7 @@ const parseFeatures = (value: unknown): string[] => {
 
 export const createProperty = asyncHandler(
   async (req: Request, res: Response) => {
-    if (!req.user?._id) {
+    if (!(req.user as any)?._id) {
       throw new ApiError(
         httpStatusCodes.UNAUTHORIZED,
         "Authentication required"
@@ -97,7 +97,7 @@ export const createProperty = asyncHandler(
       ownerName,
       ownerEmail,
       image: imageUrl,
-      createdBy: req.user._id,
+      createdBy: (req.user as any)._id,
     });
 
     return res
@@ -135,7 +135,7 @@ export const getPropertyById = asyncHandler(
 
 export const updateProperty = asyncHandler(
   async (req: Request, res: Response) => {
-    if (!req.user?._id) {
+    if (!(req.user as any)?._id) {
       throw new ApiError(401, "Authentication required");
     }
 
@@ -144,7 +144,7 @@ export const updateProperty = asyncHandler(
       throw new ApiError(httpStatusCodes.NOT_FOUND, "Property not found");
     }
 
-    if (property.createdBy.toString() !== req.user._id.toString()) {
+    if (property.createdBy.toString() !== (req.user as any)._id.toString()) {
       throw new ApiError(
         httpStatusCodes.FORBIDDEN,
         "You are not allowed to update this property"
@@ -226,7 +226,7 @@ export const updateProperty = asyncHandler(
 
 export const deleteProperty = asyncHandler(
   async (req: Request, res: Response) => {
-    if (!req.user?._id) {
+    if (!(req.user as any)?._id) {
       throw new ApiError(
         httpStatusCodes.UNAUTHORIZED,
         "Authentication required"
@@ -238,7 +238,7 @@ export const deleteProperty = asyncHandler(
       throw new ApiError(httpStatusCodes.NOT_FOUND, "Property not found");
     }
 
-    if (property.createdBy.toString() !== req.user._id.toString()) {
+    if (property.createdBy.toString() !== (req.user as any)._id.toString()) {
       throw new ApiError(403, "You are not allowed to delete this property");
     }
 

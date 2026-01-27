@@ -7,6 +7,84 @@ import { registerSchema } from "../Schemas/registerSchema.js";
 import { loginSchema } from "../Schemas/loginSchema.js";
 import bcrypt from "bcryptjs";
 
+export const googleCallback = async (req: Request, res: Response) => {
+  try {
+    const user = req.user as any;
+    console.log(req.user);
+
+    console.log("Google callback triggered");
+    console.log("User:", user);
+
+    if (!user) {
+      console.error("No user found in request");
+      return res.status(401).json({ success: false, message: "No user found" });
+    }
+
+    // Generate tokens using the same model methods as local auth
+    const accessToken = user.generateAccessToken();
+    const refreshToken = user.generateRefreshToken();
+
+    // Save refresh token to database (consistent with local auth)
+    user.refreshToken = refreshToken;
+    await user.save({ validateBeforeSave: false });
+
+    // Get user without sensitive fields
+    const loggedInUser = await User.findById(user._id).select(
+      "-password -refreshToken",
+    );
+    // Add null check for loggedInUser
+    if (!loggedInUser) {
+      console.error("Failed to retrieve user after authentication");
+      const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3000";
+      return res.redirect(`${frontendUrl}/auth/callback?error=user_not_found`);
+    }
+
+    // Create user data for frontend
+    const userData = {
+      id: loggedInUser._id,
+      email: loggedInUser.email,
+      username: loggedInUser.username,
+      name: loggedInUser.username,
+      picture: loggedInUser.image,
+      googleId: loggedInUser.googleId,
+    };
+
+    console.log("Generated tokens");
+    console.log("User data:", userData);
+
+    // Set cookies (same as local auth)
+    res.cookie("accessToken", accessToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 15 * 60 * 1000, // 15 minutes
+    });
+
+    res.cookie("refreshToken", refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+    });
+
+    // Redirect to frontend auth callback with user data and success indicator
+    const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3000";
+    const redirectUrl = `${frontendUrl}/auth/callback?success=true&user=${encodeURIComponent(JSON.stringify(userData))}`;
+
+    console.log("Frontend URL:", frontendUrl);
+    console.log("Redirect URL:", redirectUrl);
+    console.log("Attempting redirect...");
+
+    res.redirect(redirectUrl);
+  } catch (error) {
+    console.error("Error in googleCallback:", error);
+
+    // Redirect to frontend with error
+    const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3000";
+    res.redirect(`${frontendUrl}/auth/callback?error=auth_failed`);
+  }
+};
+
 export const registeruser = async (req: Request, res: Response) => {
   const result = registerSchema.safeParse(req.body);
   if (!result.success) {
@@ -54,7 +132,7 @@ export const registeruser = async (req: Request, res: Response) => {
 
   // 6. Get user without sensitive fields
   const createdUser = await User.findById(user._id).select(
-    "-password -refreshToken"
+    "-password -refreshToken",
   );
 
   if (!createdUser) {
@@ -68,8 +146,8 @@ export const registeruser = async (req: Request, res: Response) => {
       new ApiResponse(
         201,
         { user: createdUser },
-        "User registered successfully"
-      )
+        "User registered successfully",
+      ),
     );
 };
 
@@ -111,7 +189,7 @@ export const loginuser = async (req: Request, res: Response) => {
 
   // 6. Get user without sensitive fields
   const loggedInUser = await User.findById(user._id).select(
-    "-password -refreshToken"
+    "-password -refreshToken",
   );
 
   // 7. Send response with cookies
@@ -133,7 +211,7 @@ export const loginuser = async (req: Request, res: Response) => {
       new ApiResponse(
         200,
         { user: loggedInUser, accessToken },
-        "Login successful"
-      )
+        "Login successful",
+      ),
     );
 };
