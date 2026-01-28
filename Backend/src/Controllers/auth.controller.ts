@@ -47,6 +47,7 @@ export const googleCallback = async (req: Request, res: Response) => {
       name: loggedInUser.username,
       picture: loggedInUser.image,
       googleId: loggedInUser.googleId,
+      accessToken: accessToken, // Include access token for frontend
     };
 
     console.log("Generated tokens");

@@ -13,11 +13,11 @@ import BlueprintResult from "../pages/Blueprint/BlueprintResult";
 import Dalali from "../pages/Dalali/Dalali";
 import ThreeDHomeResult from "../pages/ThreeDhome/ThreeDhomeResult";
 import Auth from "../pages/Auth/Auth";
-import AuthCallback from "../components/AuthCallBack";
 import ThreeDHomeForm from "../pages/ThreeDhome/ThreeDHomeForm";
 import PropertyDetailsPage from "../pages/PropertyDetails/PropertyDetailsPage";
 import MyListingsView from "../pages/MyListings/MyListingsView";
 import { EditProfile } from "../pages/Editprofile";
+import AuthCallback from "../components/AuthCallBack";
 
 const Approute = () => {
   const location = useLocation();
@@ -34,20 +34,13 @@ const Approute = () => {
           <Routes>
             <Route element={<Index />} path="/" />
             <Route element={<Choose />} path="/choose" />
-
-
-///profile 
-
-
+            ///profile
             <Route element={<Profile></Profile>} path="/profile"></Route>
-            <Route element={<EditProfile></EditProfile>} path="/profile/edit"></Route>
-
-
-
-
-///cost estimation 
-
-
+            <Route
+              element={<EditProfile></EditProfile>}
+              path="/profile/edit"
+            ></Route>
+            ///cost estimation
             <Route
               element={<CostEstimationForm></CostEstimationForm>}
               path="/cost-estimation"
@@ -56,12 +49,7 @@ const Approute = () => {
               element={<CostEstimationResult></CostEstimationResult>}
               path="/cost-estimationresult"
             />
-
-
-
             ///blueprint
-
-
             <Route
               element={<BlueprintForm></BlueprintForm>}
               path="/blueprint"
@@ -70,20 +58,10 @@ const Approute = () => {
               element={<BlueprintResult></BlueprintResult>}
               path="/blueprintresult"
             ></Route>
-
-
-            ///dalali 
-
-
-
+            ///dalali
             <Route element={<Dalali />} path="/dalali" />
             <Route element={<PropertyDetailsPage />} path="/property/:id" />
             <Route element={<MyListingsView />} path="/my-listings" />
-
-
-
-
-
             ///3dhome
             <Route
               element={<ThreeDHomeForm></ThreeDHomeForm>}
@@ -93,13 +71,8 @@ const Approute = () => {
               element={<ThreeDHomeResult></ThreeDHomeResult>}
               path="/3d-homeresult"
             ></Route>
-
-
-
             <Route element={<Auth />} path="/login" />
-            <Route element={<Auth />} path="/auth" />
-            <Route element={<AuthCallback />} path="/auth/callback" />
-
+            <Route path="/auth/callback" element={<AuthCallback />} />
           </Routes>
         </main>
 
