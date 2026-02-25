@@ -1,20 +1,11 @@
 import { useNavigate } from "react-router-dom";
-import { Calculator, PenTool, Map, Box, ArrowRight } from "lucide-react";
+import { PenTool, Map, ArrowRight } from "lucide-react";
 import { ACCESSIBILITY_STYLES } from "../utils/cardStyles";
 
 const Choose = () => {
   const navigate = useNavigate();
 
   const features = [
-    {
-      title: "लागत अनुमान (Cost Estimation)",
-      description: "तपाईंको घर बनाउन कति खर्च लाग्छ? यहाँ गणना गर्नुहोस्।",
-      icon: Calculator,
-      route: "/cost-estimation",
-      color: "bg-blue-100 text-blue-600",
-      hoverBorder: "hover:border-blue-200",
-      hoverShadow: "hover:shadow-blue-100",
-    },
     {
       title: "नक्सा डिजाइन (Blueprint)",
       description: "आफ्नो सपनाको घरको नक्सा यहाँ डिजाइन गर्नुहोस्।",
@@ -32,15 +23,6 @@ const Choose = () => {
       color: "bg-orange-100 text-orange-600",
       hoverBorder: "hover:border-orange-200",
       hoverShadow: "hover:shadow-orange-100",
-    },
-    {
-      title: "थ्रीडी घर (3D Generation)",
-      description: "AI को प्रयोग गरेर घरको थ्रीडी मोडल तयार पार्नुहोस्।",
-      icon: Box,
-      route: "/3d-home",
-      color: "bg-purple-100 text-purple-600",
-      hoverBorder: "hover:border-purple-200",
-      hoverShadow: "hover:shadow-purple-100",
     },
   ];
 

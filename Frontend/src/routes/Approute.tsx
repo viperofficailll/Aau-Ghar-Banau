@@ -68,7 +68,7 @@ const Approute = () => {
             ></Route>
             <Route
               element={<BlueprintResult></BlueprintResult>}
-              path="/blueprintresult"
+              path="/blueprint/result"
             ></Route>
 
 
