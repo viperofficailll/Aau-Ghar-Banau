@@ -115,11 +115,33 @@ export const registeruser = async (req: Request, res: Response) => {
     throw new ApiError(400, "Image file is required");
   }
 
-  // 4. Upload image to Cloudinary
-  const uploadedImage = await uploadOnCloudinary(imageLocalPath);
+  // 4. Upload image to Cloudinary or use local path as fallback
+  let imageUrl = imageLocalPath;
+  
+  // Check if Cloudinary is configured
+  const isCloudinaryConfigured = 
+    process.env.CLOUDINARY_CLOUD_NAME && 
+    process.env.CLOUDINARY_API_KEY && 
+    process.env.CLOUDINARY_API_SECRET;
 
-  if (!uploadedImage || !uploadedImage.url) {
-    throw new ApiError(500, "Failed to upload image");
+  if (isCloudinaryConfigured) {
+    const uploadedImage = await uploadOnCloudinary(imageLocalPath);
+
+    if (!uploadedImage || !uploadedImage.url) {
+      throw new ApiError(500, "Failed to upload image");
+    }
+    
+    imageUrl = uploadedImage.url;
+  } else {
+    // For local development without Cloudinary, use a placeholder
+    console.warn("⚠️ Cloudinary not configured. Using placeholder image.");
+    imageUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(username)}&size=200&background=random`;
+    
+    // Clean up the local file
+    const fs = await import('fs');
+    if (fs.existsSync(imageLocalPath)) {
+      fs.unlinkSync(imageLocalPath);
+    }
   }
 
   // 5. Create user
@@ -128,7 +150,7 @@ export const registeruser = async (req: Request, res: Response) => {
     email: email.toLowerCase(),
     password: password,
     phoneNumber: phoneNumber,
-    image: uploadedImage.url,
+    image: imageUrl,
   });
 
   // 6. Get user without sensitive fields
