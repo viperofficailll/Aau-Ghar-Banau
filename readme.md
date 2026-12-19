@@ -186,8 +186,6 @@ openssl rand -hex 32
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-> ⚠️ Never commit `.env` files. Use a different secret for each token type and for each environment.
-
 ### Frontend (`Frontend/.env`)
 
 ```bash
